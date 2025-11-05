@@ -26,14 +26,9 @@ interface GraphData {
 }
 
 export default function HomeMobile() {
+  // All hooks must be called before any conditional returns
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
-  
-  // If not mobile/tablet, render desktop version
-  if (!isTablet) {
-    return <Home />;
-  }
-
   const [activeView, setActiveView] = useState<'files' | 'text' | 'yaml' | 'graph'>('text');
   const [selectedFile, setSelectedFile] = useState<{ name: string; type: 'text' | 'yaml' } | null>(null);
   const [textContent, setTextContent] = useState("");
@@ -281,6 +276,11 @@ export default function HomeMobile() {
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     setMousePos({ x: e.clientX, y: e.clientY });
   }, []);
+
+  // After all hooks, check if we should render desktop version
+  if (!isTablet) {
+    return <Home />;
+  }
 
   return (
     <div className="h-screen flex flex-col bg-background">
