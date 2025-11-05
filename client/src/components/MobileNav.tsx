@@ -62,40 +62,22 @@ export default function MobileNav({
 
       {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-card-border p-2 lg:hidden z-20">
-        <TabsList className="grid w-full grid-cols-4 h-12">
-          <TabsTrigger
-            value="files"
-            onClick={() => onViewChange('files')}
-            className={activeView === 'files' ? 'data-[state=active]:bg-accent' : ''}
-            data-testid="tab-files"
-          >
-            <Menu className="w-4 h-4" />
-          </TabsTrigger>
-          <TabsTrigger
-            value="text"
-            onClick={() => onViewChange('text')}
-            className={activeView === 'text' ? 'data-[state=active]:bg-accent' : ''}
-            data-testid="tab-text"
-          >
-            <FileText className="w-4 h-4" />
-          </TabsTrigger>
-          <TabsTrigger
-            value="yaml"
-            onClick={() => onViewChange('yaml')}
-            className={activeView === 'yaml' ? 'data-[state=active]:bg-accent' : ''}
-            data-testid="tab-yaml"
-          >
-            <FileCode className="w-4 h-4" />
-          </TabsTrigger>
-          <TabsTrigger
-            value="graph"
-            onClick={() => onViewChange('graph')}
-            className={activeView === 'graph' ? 'data-[state=active]:bg-accent' : ''}
-            data-testid="tab-graph"
-          >
-            <Eye className="w-4 h-4" />
-          </TabsTrigger>
-        </TabsList>
+        <Tabs value={activeView} onValueChange={(v) => onViewChange(v as any)}>
+          <TabsList className="grid w-full grid-cols-4 h-12">
+            <TabsTrigger value="files" data-testid="tab-files">
+              <Menu className="w-4 h-4" />
+            </TabsTrigger>
+            <TabsTrigger value="text" data-testid="tab-text">
+              <FileText className="w-4 h-4" />
+            </TabsTrigger>
+            <TabsTrigger value="yaml" data-testid="tab-yaml">
+              <FileCode className="w-4 h-4" />
+            </TabsTrigger>
+            <TabsTrigger value="graph" data-testid="tab-graph">
+              <Eye className="w-4 h-4" />
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
     </>
   );
