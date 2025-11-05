@@ -121,8 +121,34 @@ export default function HomeMobile() {
   // Extract graph from text
   const extractMutation = useMutation({
     mutationFn: async ({ text, filename }: { text: string; filename?: string }) => {
-      const res = await apiRequest('POST', '/api/extract', { text, filename });
-      return res.json();
+      // Add client-side timeout
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 40000); // 40 second timeout
+      
+      try {
+        const res = await fetch('/api/extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, filename }),
+          signal: controller.signal,
+          credentials: 'include'
+        });
+        
+        clearTimeout(timeout);
+        
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error || 'Extraction failed');
+        }
+        
+        return res.json();
+      } catch (error: any) {
+        clearTimeout(timeout);
+        if (error.name === 'AbortError') {
+          throw new Error('Request timed out. Try with shorter text.');
+        }
+        throw error;
+      }
     },
     onSuccess: (graph: Graph) => {
       const yamlStr = yaml.dump(graph, { indent: 2 });
@@ -137,8 +163,12 @@ export default function HomeMobile() {
         description: `${graph.nodes.length} entities, ${graph.edges.length} relationships` 
       });
     },
-    onError: () => {
-      toast({ title: "Failed to extract graph", variant: "destructive" });
+    onError: (error: any) => {
+      toast({ 
+        title: "Extraction failed", 
+        description: error.message || "Try with shorter or simpler text",
+        variant: "destructive" 
+      });
     },
   });
 

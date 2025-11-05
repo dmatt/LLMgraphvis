@@ -84,9 +84,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Extract graph from text using OpenAI
   app.post("/api/extract", async (req, res) => {
+    console.log("POST /api/extract received");
+    
     try {
       const validatedData = extractGraphRequestSchema.parse(req.body);
-      const graph = await extractGraphFromText(validatedData.text);
+      console.log(`Extracting graph from ${validatedData.text.length} characters`);
+      
+      // Set a timeout for the entire request
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Request timeout')), 35000)
+      );
+      
+      const extractPromise = extractGraphFromText(validatedData.text);
+      
+      const graph = await Promise.race([extractPromise, timeoutPromise]) as Graph;
       
       // Optionally save the graph if filename is provided
       if (validatedData.filename) {
@@ -97,13 +108,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.saveTextFile(textFilename, validatedData.text);
       }
       
+      console.log("Sending response with graph");
       res.json(graph);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
         res.status(400).json({ error: error.errors });
       } else {
         console.error("Extraction error:", error);
-        res.status(500).json({ error: "Failed to extract knowledge graph" });
+        res.status(500).json({ error: "Failed to extract knowledge graph. The text might be too complex. Try with simpler text." });
       }
     }
   });
