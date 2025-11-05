@@ -10,24 +10,24 @@ interface GraphControlsProps {
 
 export default function GraphControls({ onZoomIn, onZoomOut, onResetView }: GraphControlsProps) {
   return (
-    <Card className="fixed bottom-8 right-8 p-2 backdrop-blur-md bg-card/90 border-card-border flex flex-col gap-1 z-20 shadow-lg">
+    <Card className="p-1.5 lg:p-2 backdrop-blur-md bg-card/90 border-card-border flex flex-col gap-1 shadow-lg">
       <Button
         data-testid="button-zoom-in"
         size="icon"
         variant="ghost"
         onClick={onZoomIn}
-        className="w-8 h-8"
+        className="w-10 h-10 lg:w-8 lg:h-8"
       >
-        <ZoomIn className="w-4 h-4" />
+        <ZoomIn className="w-5 h-5 lg:w-4 lg:h-4" />
       </Button>
       <Button
         data-testid="button-zoom-out"
         size="icon"
         variant="ghost"
         onClick={onZoomOut}
-        className="w-8 h-8"
+        className="w-10 h-10 lg:w-8 lg:h-8"
       >
-        <ZoomOut className="w-4 h-4" />
+        <ZoomOut className="w-5 h-5 lg:w-4 lg:h-4" />
       </Button>
       <div className="w-full h-px bg-border my-1" />
       <Button
@@ -35,9 +35,9 @@ export default function GraphControls({ onZoomIn, onZoomOut, onResetView }: Grap
         size="icon"
         variant="ghost"
         onClick={onResetView}
-        className="w-8 h-8"
+        className="w-10 h-10 lg:w-8 lg:h-8"
       >
-        <Maximize2 className="w-4 h-4" />
+        <Maximize2 className="w-5 h-5 lg:w-4 lg:h-4" />
       </Button>
     </Card>
   );

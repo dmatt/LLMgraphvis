@@ -76,7 +76,7 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
   return (
     <div 
       ref={containerRef} 
-      className="w-full h-full bg-gradient-to-br from-background via-background to-muted/20"
+      className="w-full h-full bg-gradient-to-br from-background via-background to-muted/20 touch-none"
       data-testid="graph-canvas"
     >
       <ForceGraph2D

@@ -40,8 +40,8 @@ export default function FileBrowser({
   };
 
   return (
-    <Card className="h-full flex flex-col">
-      <div className="p-4 border-b border-card-border">
+    <Card className="h-full flex flex-col border-0 lg:border">
+      <div className="p-3 lg:p-4 border-b border-card-border">
         <h3 className="text-sm font-semibold text-foreground">Files</h3>
       </div>
 
