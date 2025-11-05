@@ -3,8 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import AppHeader from "@/components/AppHeader";
 import FileBrowser from "@/components/FileBrowser";
-import TextEditor from "@/components/TextEditor";
-import YamlEditor from "@/components/YamlEditor";
+import SimpleTextEditor from "@/components/SimpleTextEditor";
+import SimpleYamlEditor from "@/components/SimpleYamlEditor";
 import GraphCanvas from "@/components/GraphCanvas";
 import GraphControls from "@/components/GraphControls";
 import GraphLegend from "@/components/GraphLegend";
@@ -344,7 +344,7 @@ export default function Home() {
                 <TabsContent value="edit" className="flex-1 mt-0 h-full">
                   <ResizablePanelGroup direction="vertical">
                     <ResizablePanel defaultSize={50}>
-                      <TextEditor
+                      <SimpleTextEditor
                         content={textContent}
                         onChange={(v) => {
                           setTextContent(v);
@@ -357,7 +357,7 @@ export default function Home() {
                     </ResizablePanel>
                     <ResizableHandle />
                     <ResizablePanel defaultSize={50}>
-                      <YamlEditor
+                      <SimpleYamlEditor
                         content={yamlContent}
                         onChange={handleYamlChange}
                         onSave={handleSaveYaml}

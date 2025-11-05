@@ -3,8 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import AppHeader from "@/components/AppHeader";
 import MobileNav from "@/components/MobileNav";
-import TextEditor from "@/components/TextEditor";
-import YamlEditor from "@/components/YamlEditor";
+import SimpleTextEditor from "@/components/SimpleTextEditor";
+import SimpleYamlEditor from "@/components/SimpleYamlEditor";
 import GraphCanvas from "@/components/GraphCanvas";
 import GraphControls from "@/components/GraphControls";
 import GraphLegend from "@/components/GraphLegend";
@@ -345,7 +345,7 @@ export default function HomeMobile() {
                 </Button>
               </div>
               <div className="flex-1">
-                <TextEditor
+                <SimpleTextEditor
                   content={textContent}
                   onChange={(v) => {
                     setTextContent(v);
@@ -362,7 +362,7 @@ export default function HomeMobile() {
           {/* YAML Editor View */}
           {activeView === 'yaml' && (
             <div className="h-full">
-              <YamlEditor
+              <SimpleYamlEditor
                 content={yamlContent}
                 onChange={handleYamlChange}
                 onSave={handleSaveYaml}
