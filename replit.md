@@ -6,6 +6,14 @@ This application is an AI-powered knowledge graph visualization tool that extrac
 
 The application features a clean, minimalist design inspired by Linear and Observable, with a focus on data visualization where the graph itself is the hero element. Users can save their work as text files and YAML graph definitions, manage multiple documents, and export their visualizations.
 
+## Recent Updates (November 2025)
+
+- **File-Based Storage**: Implemented filesystem storage for input texts (`.txt/.md`) and graph outputs (`.yaml`)
+- **Dual Editor Interface**: Added Monaco editors for both text input and YAML graph editing with live updates
+- **OpenAI Integration**: Connected GPT-5 for real entity and relationship extraction from text
+- **File Browser**: Created file management system with create/load/save/delete operations
+- **Real-time Updates**: YAML edits automatically update the visualization
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
