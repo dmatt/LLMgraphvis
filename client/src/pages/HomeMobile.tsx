@@ -339,8 +339,8 @@ export default function HomeMobile() {
 
         {/* Content Views */}
         <div className="h-full relative">
-          {/* Files View (Tablet Only) */}
-          {!isMobile && activeView === 'files' && (
+          {/* Files View */}
+          {activeView === 'files' && (
             <div className="h-full p-4">
               <FileBrowser
                 textFiles={textFiles}

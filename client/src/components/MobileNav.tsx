@@ -28,37 +28,6 @@ export default function MobileNav({
 }: MobileNavProps) {
   return (
     <>
-      {/* Files Drawer */}
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            data-testid="button-mobile-menu"
-          >
-            <Menu className="w-5 h-5" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="w-[280px] p-0">
-          <FileBrowser
-            textFiles={textFiles}
-            graphFiles={graphFiles}
-            selectedFile={selectedFile}
-            onSelectFile={(filename, type) => {
-              onSelectFile(filename, type);
-              // Auto-switch to appropriate view
-              if (type === 'text') {
-                onViewChange('text');
-              } else {
-                onViewChange('yaml');
-              }
-            }}
-            onNewFile={onNewFile}
-            onDeleteFile={onDeleteFile}
-          />
-        </SheetContent>
-      </Sheet>
 
       {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-card-border p-2 lg:hidden z-20">

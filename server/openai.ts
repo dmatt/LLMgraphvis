@@ -7,21 +7,46 @@ const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
 });
 
-const EXTRACTION_PROMPT = `You are a knowledge graph extraction expert. Extract entities and their relationships from the given text.
+const EXTRACTION_PROMPT = `You are a knowledge graph extraction expert. Extract ALL meaningful entities and their relationships from the given text.
+
+IMPORTANT: Always extract entities, even from technical or abstract text. Look for:
+- People (authors, developers, users, personas)
+- Organizations (companies, teams, groups)
+- Concepts (ideas, methods, principles, goals)
+- Technologies (tools, systems, frameworks, languages)
+- Events (actions, processes, milestones)
+- Locations (places, regions, contexts)
+
+For technical/instructional text, focus on:
+- Key concepts and methods mentioned
+- Tools and technologies referenced
+- Processes and workflows described
+- Roles and responsibilities outlined
+- Goals and objectives stated
 
 Return a JSON object with:
-- nodes: Array of entities with id, label, type (person/organization/location/concept/event/technology/other), and optional properties
-- edges: Array of relationships with source, target, label, and optional strength (0-1)
+- nodes: Array of entities (minimum 3, maximum 20)
+- edges: Array of relationships between entities
 
-Be specific about relationship labels (e.g., "founded", "located_in", "works_for" instead of generic "related_to").
+Each node must have:
+- id: unique identifier (e.g., "node_1")  
+- label: entity name (keep short, 1-3 words)
+- type: one of (person/organization/location/concept/event/technology/other)
+
+Each edge must have:
+- source: node id
+- target: node id  
+- label: relationship description (e.g., "uses", "creates", "requires")
+
+Always return at least 3 nodes and 2 edges. If the text is abstract, extract conceptual entities.
 
 Output format:
 {
   "nodes": [
-    {"id": "unique_id", "label": "Entity Name", "type": "entity_type", "properties": {}}
+    {"id": "node_1", "label": "Entity Name", "type": "entity_type"}
   ],
   "edges": [
-    {"source": "id1", "target": "id2", "label": "relationship_type", "strength": 0.8}
+    {"source": "node_1", "target": "node_2", "label": "relationship"}
   ]
 }`;
 
@@ -83,21 +108,35 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
 function createSimpleExtraction(text: string): Graph {
   const now = new Date().toISOString();
   
-  // Simple regex-based extraction for common entities
-  const words = text.split(/\s+/).filter(w => w.length > 2);
-  const uniqueWords = [...new Set(words.slice(0, 20))]; // Take first 20 unique words
+  // Simple extraction - find key terms and create a basic graph
+  const words = text.split(/\s+/)
+    .map(w => w.replace(/[.,!?;:()[\]{}'"]/g, ''))
+    .filter(w => w.length > 3);
   
-  const nodes = uniqueWords.slice(0, 8).map((word, i) => ({
-    id: `node-${i}`,
-    label: word.replace(/[.,!?;:]/g, ''),
-    type: 'concept' as const
+  // Find important words (capitalized or frequently occurring)
+  const wordFreq = new Map<string, number>();
+  words.forEach(w => wordFreq.set(w.toLowerCase(), (wordFreq.get(w.toLowerCase()) || 0) + 1));
+  
+  // Get most frequent meaningful words
+  const importantWords = Array.from(wordFreq.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([word]) => word);
+  
+  const nodes = importantWords.slice(0, 8).map((word, i) => ({
+    id: `node_${i + 1}`,
+    label: word.charAt(0).toUpperCase() + word.slice(1),
+    type: (i < 2 ? 'concept' : i < 4 ? 'technology' : 'other') as const
   }));
   
-  const edges = nodes.slice(0, -1).map((node, i) => ({
-    source: node.id,
-    target: nodes[i + 1].id,
-    label: 'relates to'
-  }));
+  const edges = [];
+  for (let i = 0; i < Math.min(nodes.length - 1, 5); i++) {
+    edges.push({
+      source: nodes[i].id,
+      target: nodes[(i + 1) % nodes.length].id,
+      label: i === 0 ? 'relates to' : i === 1 ? 'uses' : i === 2 ? 'requires' : 'connects'
+    });
+  }
   
   return {
     nodes,
