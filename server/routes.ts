@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { extractGraphFromText, extractGraphFromTextStream } from "./openai";
 import { extractGraphRequestSchema, type Graph } from "@shared/schema";
 import { z } from "zod";
+import { getRandomWikipediaArticle } from "./wikipedia";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Text file endpoints
@@ -133,6 +134,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("Extraction error:", error);
         res.status(500).json({ error: "Failed to extract knowledge graph. The text might be too complex. Try with simpler text." });
       }
+    }
+  });
+
+  // Get random Wikipedia article
+  app.get("/api/wikipedia/random", async (req, res) => {
+    console.log("GET /api/wikipedia/random received");
+    
+    try {
+      const article = await getRandomWikipediaArticle();
+      res.json(article);
+    } catch (error) {
+      console.error("Error fetching Wikipedia article:", error);
+      res.status(500).json({ error: "Failed to fetch Wikipedia article" });
     }
   });
 

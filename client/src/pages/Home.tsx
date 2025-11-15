@@ -18,7 +18,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { useToast } from "@/hooks/use-toast";
 import type { Node, Graph, FileMetadata } from "@shared/schema";
 import * as yaml from "js-yaml";
-import { Sparkles, Eye, Code } from "lucide-react";
+import { Sparkles, Eye, Code, BookOpen } from "lucide-react";
 
 interface GraphData {
   nodes: Array<Node & { x?: number; y?: number; vx?: number; vy?: number }>;
@@ -139,6 +139,29 @@ export default function Home() {
     },
     onError: () => {
       toast({ title: "Failed to extract graph", variant: "destructive" });
+    },
+  });
+
+  // Fetch random Wikipedia article
+  const wikipediaMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/wikipedia/random');
+      if (!response.ok) throw new Error('Failed to fetch Wikipedia article');
+      return response.json();
+    },
+    onSuccess: (data: { title: string; content: string }) => {
+      setTextContent(data.content);
+      setIsTextModified(true);
+      // Set a new filename based on the article title
+      const filename = `wikipedia-${data.title.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 50)}.txt`;
+      setSelectedFile({ name: filename, type: 'text' });
+      toast({ 
+        title: "Wikipedia article loaded",
+        description: `Loaded "${data.title}"` 
+      });
+    },
+    onError: () => {
+      toast({ title: "Failed to fetch Wikipedia article", variant: "destructive" });
     },
   });
 
@@ -602,21 +625,39 @@ export default function Home() {
                     </TabsTrigger>
                   </TabsList>
                   {activeTab === "edit" && (
-                    <Button
-                      size="sm"
-                      onClick={handleExtractFromText}
-                      disabled={!textContent.trim() || isStreaming}
-                      data-testid="button-extract-graph"
-                    >
-                      {isStreaming ? (
-                        <>Extracting...</>
-                      ) : (
-                        <>
-                          <Sparkles className="w-3 h-3 mr-1" />
-                          Extract Graph
-                        </>
-                      )}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => wikipediaMutation.mutate()}
+                        disabled={wikipediaMutation.isPending}
+                        data-testid="button-random-wikipedia"
+                      >
+                        {wikipediaMutation.isPending ? (
+                          <>Loading...</>
+                        ) : (
+                          <>
+                            <BookOpen className="w-3 h-3 mr-1" />
+                            Random Article
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleExtractFromText}
+                        disabled={!textContent.trim() || isStreaming}
+                        data-testid="button-extract-graph"
+                      >
+                        {isStreaming ? (
+                          <>Extracting...</>
+                        ) : (
+                          <>
+                            <Sparkles className="w-3 h-3 mr-1" />
+                            Extract Graph
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   )}
                 </div>
                 
