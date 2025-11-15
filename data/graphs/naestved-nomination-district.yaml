@@ -1,0 +1,57 @@
+nodes:
+  - id: node_1
+    label: Næstved
+    type: location
+  - id: node_2
+    label: Næstved Municipality
+    type: location
+  - id: node_3
+    label: Danish elections
+    type: event
+  - id: node_4
+    label: 2007 municipal reform
+    type: event
+  - id: node_5
+    label: nomination district
+    type: concept
+  - id: node_6
+    label: constituency
+    type: concept
+  - id: node_7
+    label: voter blocs
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: part of
+  - source: node_1
+    target: node_5
+    label: is
+  - source: node_1
+    target: node_4
+    label: created by
+  - source: node_1
+    target: node_6
+    label: formerly was
+  - source: node_3
+    target: node_7
+    label: split by
+metadata:
+  created_at: '2025-11-15T03:45:02.524Z'
+  updated_at: '2025-11-15T03:45:02.524Z'
+  title: |-
+    Graph from # Næstved (nomination district)
+
+    Næstved nominatin...
+  description: Extracted from 479 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

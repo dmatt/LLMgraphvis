@@ -1,0 +1,60 @@
+nodes:
+  - id: node_1
+    label: Geoffrey Thompson
+    type: person
+  - id: node_2
+    label: Blackpool Pleasure Beach
+    type: organization
+  - id: node_3
+    label: Adventure Coast Southport
+    type: organization
+  - id: node_4
+    label: Frontierland Western Theme Park
+    type: organization
+  - id: node_5
+    label: Leonard Thompson
+    type: person
+  - id: node_6
+    label: Managing Director
+    type: role
+  - id: node_7
+    label: Owner
+    type: role
+edges:
+  - source: node_1
+    target: node_2
+    label: managed
+  - source: node_1
+    target: node_3
+    label: managed
+  - source: node_1
+    target: node_4
+    label: managed
+  - source: node_1
+    target: node_7
+    label: held role of
+  - source: node_1
+    target: node_6
+    label: held position of
+  - source: node_1
+    target: node_5
+    label: succeeded
+metadata:
+  created_at: '2025-11-15T03:57:24.501Z'
+  updated_at: '2025-11-15T03:57:24.501Z'
+  title: |-
+    Graph from # Geoffrey Thompson (businessman)
+
+    William Geoffre...
+  description: Extracted from 378 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

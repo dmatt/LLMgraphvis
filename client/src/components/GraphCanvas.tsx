@@ -62,6 +62,10 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
         .y(dimensions.height / 2)
         .strength(1.0);  // Stronger centering force
       
+      // Reheat the simulation when data changes to reconnect any disconnected nodes
+      // This ensures newly added nodes properly connect to the graph
+      graphRef.current.d3ReheatSimulation();
+      
       // Center and zoom to fit on first load
       if (!isInitialized && data.nodes.length > 0) {
         // Initial centering with delay to ensure graph is ready
@@ -107,6 +111,9 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
         width={dimensions.width}
         height={dimensions.height}
         backgroundColor="transparent"
+        nodeId="id"
+        linkSource="source"
+        linkTarget="target"
         nodeColor={(node: any) => nodeColors[node.type] || nodeColors.other}
         nodeRelSize={6}
         nodeVal={(node: any) => {

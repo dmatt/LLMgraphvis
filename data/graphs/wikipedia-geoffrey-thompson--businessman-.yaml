@@ -1,0 +1,403 @@
+nodes:
+  - id: node_1
+    label: Geoffrey Thompson
+    type: person
+    __indexColor: '#e8000e'
+    index: 0
+    x: 437.7936826467661
+    'y': 435.731590121329
+    vx: 0.2841869560537823
+    vy: 0.13243253333363927
+  - id: node_2
+    label: Blackpool Pleasure Beach
+    type: organization
+    __indexColor: '#d4000f'
+    index: 1
+    x: -13.696041981366868
+    'y': 439.58103985528595
+    vx: -0.4589330295705537
+    vy: 0.31767504903262095
+  - id: node_3
+    label: Adventure Coast Southport
+    type: organization
+    __indexColor: '#c00010'
+    index: 2
+    x: 316.8332617951041
+    'y': 70.44182423722341
+    vx: 0.24126298456255232
+    vy: -0.23624365149603976
+  - id: node_4
+    label: Frontierland Western Theme Park
+    type: organization
+    __indexColor: '#ac0011'
+    index: 3
+    x: 575.1167771203043
+    'y': 586.5530210949629
+    vx: 0.4129470733345662
+    vy: 0.33224862394871973
+  - id: node_5
+    label: Leonard Thompson
+    type: person
+    __indexColor: '#980012'
+    index: 4
+    x: 252.46499485237757
+    'y': 476.6062694351204
+    vx: 0.00571717278005555
+    vy: 0.28218322612705626
+  - id: node_6
+    label: Managing Director
+    type: role
+    __indexColor: '#840013'
+    index: 5
+    x: 626.051483458725
+    'y': 287.7630368534929
+    vx: 0.4698755752583632
+    vy: -0.09102003258561076
+  - id: node_7
+    label: Owner
+    type: role
+    __indexColor: '#700014'
+    index: 6
+    x: 301.7290937509886
+    'y': 712.173956761231
+    vx: 0.02666106027555937
+    vy: 0.5299403455330034
+  - id: node_8
+    label: Southport
+    type: location
+    __indexColor: '#5c0015'
+    index: 7
+    x: 253.21392021287997
+    'y': 63.28331238202547
+    vx: 0.23827095903004036
+    vy: -0.22519233318758278
+  - id: node_9
+    label: Merseyside
+    type: location
+    __indexColor: '#480016'
+    index: 8
+    x: 188.17234674486676
+    'y': 55.4870752921961
+    vx: 0.22449772955445826
+    vy: -0.1897093570001708
+  - id: node_10
+    label: England
+    type: location
+    __indexColor: '#340017'
+    index: 9
+    x: 130.95717285715634
+    'y': 56.34101163966014
+    vx: 0.21564222273383854
+    vy: -0.18803224726310597
+  - id: node_11
+    label: Pleasureland Theme Park
+    type: location
+    __indexColor: '#200018'
+    index: 10
+    x: 35.57341065880532
+    'y': 414.25316777569446
+    vx: -0.46129571507841544
+    vy: 0.3137610185948496
+  - id: node_12
+    label: Norman Wallis
+    type: person
+    __indexColor: '#0c0019'
+    index: 11
+    x: -156.36896679577686
+    'y': -35.50523857255458
+    vx: -0.3692033364208466
+    vy: -0.28715205265884636
+  - id: node_13
+    label: Southport Pleasureland
+    type: location
+    __indexColor: '#f8001a'
+    index: 12
+    x: -128.2426537383844
+    'y': -84.42080910370407
+    vx: -0.3662420862674293
+    vy: -0.2838846277116263
+  - id: node_14
+    label: Rebranding
+    type: event
+    __indexColor: '#e4001b'
+    index: 13
+    x: -89.5120654962947
+    'y': -125.18052104616027
+    vx: -0.3769714800950541
+    vy: -0.29826976886439016
+  - id: node_15
+    label: Article
+    type: other
+  - id: node_16
+    label: Disambiguation Page
+    type: concept
+  - id: node_17
+    label: Redirect
+    type: concept
+edges:
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: -2.2190460690702123
+      vy: 1.3051868093716692
+    target:
+      id: node_2
+      label: Blackpool Pleasure Beach
+      type: organization
+      __indexColor: '#d80002'
+      index: 1
+      x: 144.40618756782175
+      'y': 267.5513195610763
+      vx: 6.7386578146706
+      vy: -4.101652645942925
+    label: managed
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: -0.026710203057255074
+      vy: -2.5293292978904436
+    target:
+      id: node_3
+      label: Adventure Coast Southport
+      type: organization
+      __indexColor: '#c40003'
+      index: 2
+      x: 195.0160324101299
+      'y': 176.3939573286322
+      vx: 0.18159465972060893
+      vy: 7.402526141162883
+    label: managed
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: 1.1562681035760745
+      vy: 0.8906256606737729
+    target:
+      id: node_4
+      label: Frontierland Western Theme Park
+      type: organization
+      __indexColor: '#b00004'
+      index: 3
+      x: 242.70038030596731
+      'y': 274.67978956823805
+      vx: -6.792568044391258
+      vy: -5.660885788875502
+    label: managed
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: -0.04084074268359666
+      vy: 1.441351130969688
+    target:
+      id: node_7
+      label: Owner
+      type: role
+      __indexColor: '#740007'
+      index: 6
+      x: 193.6829716427499
+      'y': 296.68617630655893
+      vx: 0.38915984593014324
+      vy: -8.970685039099608
+    label: held role of
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: 1.4012545343637686
+      vy: -0.6186470799869109
+    target:
+      id: node_6
+      label: Managing Director
+      type: role
+      __indexColor: '#880006'
+      index: 5
+      x: 252.02057998111908
+      'y': 213.14452823494565
+      vx: -8.258590940280996
+      vy: 3.395652426957504
+    label: held position of
+  - source:
+      id: node_1
+      label: Geoffrey Thompson
+      type: person
+      __indexColor: '#ec0001'
+      index: 0
+      x: 196.1766003412466
+      'y': 236.31674389705276
+      vx: -1.331705487087906
+      vy: -0.6587728019782741
+    target:
+      id: node_5
+      label: Leonard Thompson
+      type: person
+      __indexColor: '#9c0005'
+      index: 4
+      x: 141.1670588303966
+      'y': 211.39918289516726
+      vx: 8.13623502660637
+      vy: 3.6199273152589484
+    label: succeeded
+  - source:
+      id: node_3
+      label: Adventure Coast Southport
+      type: organization
+      __indexColor: '#c00010'
+      index: 2
+      x: 316.8332617951041
+      'y': 70.44182423722341
+      vx: 0.24126298456255232
+      vy: -0.23624365149603976
+    target:
+      id: node_8
+      label: Southport
+      type: location
+      __indexColor: '#5c0015'
+      index: 7
+      x: 253.21392021287997
+      'y': 63.28331238202547
+      vx: 0.23827095903004036
+      vy: -0.22519233318758278
+    label: located in
+  - source:
+      id: node_8
+      label: Southport
+      type: location
+      __indexColor: '#5c0015'
+      index: 7
+      x: 253.21392021287997
+      'y': 63.28331238202547
+      vx: 0.23827095903004036
+      vy: -0.22519233318758278
+    target:
+      id: node_9
+      label: Merseyside
+      type: location
+      __indexColor: '#480016'
+      index: 8
+      x: 188.17234674486676
+      'y': 55.4870752921961
+      vx: 0.22449772955445826
+      vy: -0.1897093570001708
+    label: part of
+  - source:
+      id: node_9
+      label: Merseyside
+      type: location
+      __indexColor: '#480016'
+      index: 8
+      x: 188.17234674486676
+      'y': 55.4870752921961
+      vx: 0.22449772955445826
+      vy: -0.1897093570001708
+    target:
+      id: node_10
+      label: England
+      type: location
+      __indexColor: '#340017'
+      index: 9
+      x: 130.95717285715634
+      'y': 56.34101163966014
+      vx: 0.21564222273383854
+      vy: -0.18803224726310597
+    label: part of
+  - source:
+      id: node_11
+      label: Pleasureland Theme Park
+      type: location
+      __indexColor: '#200018'
+      index: 10
+      x: 35.57341065880532
+      'y': 414.25316777569446
+      vx: -0.46129571507841544
+      vy: 0.3137610185948496
+    target:
+      id: node_2
+      label: Blackpool Pleasure Beach
+      type: organization
+      __indexColor: '#d4000f'
+      index: 1
+      x: -13.696041981366868
+      'y': 439.58103985528595
+      vx: -0.4589330295705537
+      vy: 0.31767504903262095
+    label: owned by
+  - source:
+      id: node_13
+      label: Southport Pleasureland
+      type: location
+      __indexColor: '#f8001a'
+      index: 12
+      x: -128.2426537383844
+      'y': -84.42080910370407
+      vx: -0.3662420862674293
+      vy: -0.2838846277116263
+    target:
+      id: node_12
+      label: Norman Wallis
+      type: person
+      __indexColor: '#0c0019'
+      index: 11
+      x: -156.36896679577686
+      'y': -35.50523857255458
+      vx: -0.3692033364208466
+      vy: -0.28715205265884636
+    label: operated by
+  - source:
+      id: node_13
+      label: Southport Pleasureland
+      type: location
+      __indexColor: '#f8001a'
+      index: 12
+      x: -128.2426537383844
+      'y': -84.42080910370407
+      vx: -0.3662420862674293
+      vy: -0.2838846277116263
+    target:
+      id: node_14
+      label: Rebranding
+      type: event
+      __indexColor: '#e4001b'
+      index: 13
+      x: -89.5120654962947
+      'y': -125.18052104616027
+      vx: -0.3769714800950541
+      vy: -0.29826976886439016
+    label: rebranded to Adventure Coast Southport
+  - source: node_6
+    target: node_15
+    label: referenced in
+  - source: node_15
+    target: node_16
+    label: may be
+  - source: node_15
+    target: node_17
+    label: may be
+metadata:
+  created_at: '2025-11-15T03:57:58.476Z'
+  updated_at: '2025-11-15T03:58:00.607Z'
+  title: Expanded Graph
+  description: Merged graph with 17 nodes and 15 edges

@@ -1,0 +1,72 @@
+nodes:
+  - id: node_1
+    label: Bumbleberry Pie
+    type: concept
+  - id: node_2
+    label: Mixed Berry Pie
+    type: concept
+  - id: node_3
+    label: Berries
+    type: concept
+  - id: node_4
+    label: Apple
+    type: concept
+  - id: node_5
+    label: Rhubarb
+    type: concept
+  - id: node_6
+    label: Blueberries
+    type: concept
+  - id: node_7
+    label: Raspberries
+    type: concept
+  - id: node_8
+    label: Strawberries
+    type: concept
+  - id: node_9
+    label: Blackberries
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: is similar to
+  - source: node_1
+    target: node_3
+    label: contains
+  - source: node_3
+    target: node_6
+    label: includes
+  - source: node_3
+    target: node_7
+    label: includes
+  - source: node_3
+    target: node_8
+    label: includes
+  - source: node_3
+    target: node_9
+    label: includes
+  - source: node_1
+    target: node_4
+    label: may contain
+  - source: node_1
+    target: node_5
+    label: may contain
+metadata:
+  created_at: '2025-11-15T22:29:15.926Z'
+  updated_at: '2025-11-15T22:29:15.926Z'
+  title: |-
+    Graph from # Bumbleberry pie
+
+    Bumbleberry pie is a mixed berr...
+  description: Extracted from 343 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

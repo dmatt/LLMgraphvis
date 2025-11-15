@@ -1,0 +1,412 @@
+nodes:
+  - id: node_1
+    label: Bumbleberry Pie
+    type: concept
+    __indexColor: '#980012'
+    index: 0
+    x: 203.94737391708898
+    'y': 458.41074527625835
+    vx: -0.012867583938288792
+    vy: 0.22589922438643434
+  - id: node_2
+    label: Mixed Berry Pie
+    type: concept
+    __indexColor: '#840013'
+    index: 1
+    x: 185.37807959359228
+    'y': 666.7828900604411
+    vx: -0.00847246483542249
+    vy: 0.45375365072371154
+  - id: node_3
+    label: Berries
+    type: concept
+    __indexColor: '#700014'
+    index: 2
+    x: 271.90403323120785
+    'y': 291.05928970890403
+    vx: 0.1295056284840715
+    vy: 0.04526400031714919
+  - id: node_4
+    label: Apple
+    type: concept
+    __indexColor: '#5c0015'
+    index: 3
+    x: 449.84152553818046
+    'y': 519.6708602572318
+    vx: 0.3460293036390403
+    vy: 0.25447083464679077
+  - id: node_5
+    label: Rhubarb
+    type: concept
+    __indexColor: '#480016'
+    index: 4
+    x: -54.74406806164129
+    'y': 519.1631778823166
+    vx: -0.31943868895808797
+    vy: 0.2573705583974221
+  - id: node_6
+    label: Blueberries
+    type: concept
+    __indexColor: '#340017'
+    index: 5
+    x: 488.2874028960597
+    'y': 97.56520591652432
+    vx: 0.44913080525555704
+    vy: -0.1231873106880581
+  - id: node_7
+    label: Raspberries
+    type: concept
+    __indexColor: '#200018'
+    index: 6
+    x: -101.9004964203401
+    'y': 256.792452372443
+    vx: -0.37887936958975343
+    vy: -0.006775560808402393
+  - id: node_8
+    label: Strawberries
+    type: concept
+    __indexColor: '#0c0019'
+    index: 7
+    x: 287.4149328537997
+    'y': 91.85152924260996
+    vx: 0.1617335187328703
+    vy: -0.09275911601606694
+  - id: node_9
+    label: Blackberries
+    type: concept
+    __indexColor: '#f8001a'
+    index: 8
+    x: 160.83588167841955
+    'y': -104.38508158858153
+    vx: 0.08088896689365546
+    vy: -0.4765181031298355
+  - id: node_10
+    label: Article Content
+    type: other
+    __indexColor: '#e4001b'
+    index: 9
+    x: 149.74194272806756
+    'y': -48.866066885157814
+    vx: 0.10188061158771627
+    vy: -0.4735699140033999
+  - id: node_11
+    label: Disambiguation Page
+    type: concept
+    __indexColor: '#d0001c'
+    index: 10
+    x: 104.92841499576878
+    'y': -113.97837163590266
+    vx: 0.08551222293182671
+    vy: -0.4973176567381563
+  - id: node_12
+    label: Apple Tree
+    type: concept
+  - id: node_13
+    label: Malus domestica
+    type: concept
+  - id: node_14
+    label: Rootstock
+    type: technology
+  - id: node_15
+    label: Clonal Grafting
+    type: technology
+  - id: node_16
+    label: Central Asia
+    type: location
+  - id: node_17
+    label: Malus sieversii
+    type: concept
+  - id: node_18
+    label: European Colonists
+    type: person
+  - id: node_19
+    label: Cider Production
+    type: event
+  - id: node_20
+    label: Selective Breeding
+    type: concept
+  - id: node_21
+    label: Disease Control
+    type: concept
+  - id: node_22
+    label: Genome Sequencing
+    type: event
+  - id: node_23
+    label: Christianity
+    type: concept
+  - id: node_24
+    label: Norse Mythology
+    type: concept
+  - id: node_25
+    label: Greek Mythology
+    type: concept
+  - id: node_26
+    label: North America
+    type: location
+  - id: node_27
+    label: Eurasia
+    type: location
+edges:
+  - source:
+      id: node_1
+      label: Bumbleberry Pie
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 195.03882088162203
+      'y': 289.48350335091726
+      vx: -0.17237452489043104
+      vy: 2.2812467240534784
+    target:
+      id: node_2
+      label: Mixed Berry Pie
+      type: concept
+      __indexColor: '#d80002'
+      index: 1
+      x: 190.2335026480656
+      'y': 350.49321494180174
+      vx: 0.7474839949933972
+      vy: -8.879661442742387
+    label: is similar to
+  - source:
+      id: node_1
+      label: Bumbleberry Pie
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 195.03882088162203
+      'y': 289.48350335091726
+      vx: -0.1769544003968361
+      vy: -20.528486084653043
+    target:
+      id: node_3
+      label: Berries
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 194.28684266201358
+      'y': 202.44599239337998
+      vx: 0.1410094108632619
+      vy: 16.509767178668625
+    label: contains
+  - source:
+      id: node_3
+      label: Berries
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 194.28684266201358
+      'y': 202.44599239337998
+      vx: 0.9289610566455639
+      vy: -1.5798798526164635
+    target:
+      id: node_6
+      label: Blueberries
+      type: concept
+      __indexColor: '#880006'
+      index: 5
+      x: 224.6770516558598
+      'y': 149.27375958840454
+      vx: -4.644344865031082
+      vy: 8.185886591843726
+    label: includes
+  - source:
+      id: node_3
+      label: Berries
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 194.28684266201358
+      'y': 202.44599239337998
+      vx: -1.7050720239348152
+      vy: -0.4098709961269908
+    target:
+      id: node_7
+      label: Raspberries
+      type: concept
+      __indexColor: '#740007'
+      index: 6
+      x: 135.7828081438153
+      'y': 186.7249999989587
+      vx: 8.514984662521034
+      vy: 2.3243017435903637
+    label: includes
+  - source:
+      id: node_3
+      label: Berries
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 194.28684266201358
+      'y': 202.44599239337998
+      vx: -0.6656796250274989
+      vy: -1.845420940327923
+    target:
+      id: node_8
+      label: Strawberries
+      type: concept
+      __indexColor: '#600008'
+      index: 7
+      x: 173.74567923689872
+      'y': 143.9085223907045
+      vx: 3.3353721345325558
+      vy: 9.507043964425014
+    label: includes
+  - source:
+      id: node_3
+      label: Berries
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 194.28684266201358
+      'y': 202.44599239337998
+      vx: 3.6135548976516465
+      vy: -0.23584547371264314
+    target:
+      id: node_9
+      label: Blackberries
+      type: concept
+      __indexColor: '#4c0009'
+      index: 8
+      x: 253.77097903454325
+      'y': 197.7729910689797
+      vx: -6.0242080862614005
+      vy: 0.5205639979112332
+    label: includes
+  - source:
+      id: node_1
+      label: Bumbleberry Pie
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 195.03882088162203
+      'y': 289.48350335091726
+      vx: 1.7608808075449522
+      vy: 1.0846649991331228
+    target:
+      id: node_4
+      label: Apple
+      type: concept
+      __indexColor: '#b00004'
+      index: 3
+      x: 246.8918312875309
+      'y': 320.07559485180747
+      vx: -7.010372491663147
+      vy: -4.131016105500518
+    label: may contain
+  - source:
+      id: node_1
+      label: Bumbleberry Pie
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 195.03882088162203
+      'y': 289.48350335091726
+      vx: -1.863374741919291
+      vy: 0.9505544321863177
+    target:
+      id: node_5
+      label: Rhubarb
+      type: concept
+      __indexColor: '#9c0005'
+      index: 4
+      x: 140.69064195158424
+      'y': 315.7314958758034
+      vx: 7.473848244584221
+      vy: -3.5255790758584293
+    label: may contain
+  - source:
+      id: node_9
+      label: Blackberries
+      type: concept
+      __indexColor: '#f8001a'
+      index: 8
+      x: 160.83588167841955
+      'y': -104.38508158858153
+      vx: 0.08088896689365546
+      vy: -0.4765181031298355
+    target:
+      id: node_10
+      label: Article Content
+      type: other
+      __indexColor: '#e4001b'
+      index: 9
+      x: 149.74194272806756
+      'y': -48.866066885157814
+      vx: 0.10188061158771627
+      vy: -0.4735699140033999
+    label: mentioned in
+  - source:
+      id: node_9
+      label: Blackberries
+      type: concept
+      __indexColor: '#f8001a'
+      index: 8
+      x: 160.83588167841955
+      'y': -104.38508158858153
+      vx: 0.08088896689365546
+      vy: -0.4765181031298355
+    target:
+      id: node_11
+      label: Disambiguation Page
+      type: concept
+      __indexColor: '#d0001c'
+      index: 10
+      x: 104.92841499576878
+      'y': -113.97837163590266
+      vx: 0.08551222293182671
+      vy: -0.4973176567381563
+    label: might be
+  - source: node_4
+    target: node_12
+    label: is the fruit of
+  - source: node_12
+    target: node_13
+    label: is a species of
+  - source: node_13
+    target: node_17
+    label: originated from
+  - source: node_17
+    target: node_16
+    label: found in
+  - source: node_4
+    target: node_26
+    label: introduced to
+  - source: node_26
+    target: node_18
+    label: by
+  - source: node_13
+    target: node_15
+    label: propagated by
+  - source: node_15
+    target: node_14
+    label: requires
+  - source: node_4
+    target: node_19
+    label: used for
+  - source: node_4
+    target: node_20
+    label: related to
+  - source: node_20
+    target: node_21
+    label: focuses on
+  - source: node_21
+    target: node_22
+    label: researched through
+  - source: node_4
+    target: node_23
+    label: has significance in
+  - source: node_4
+    target: node_24
+    label: has significance in
+  - source: node_4
+    target: node_25
+    label: has significance in
+  - source: node_13
+    target: node_27
+    label: cultivated in
+metadata:
+  created_at: '2025-11-15T22:29:51.508Z'
+  updated_at: '2025-11-15T22:29:56.728Z'
+  title: Expanded Graph
+  description: Merged graph with 27 nodes and 26 edges
