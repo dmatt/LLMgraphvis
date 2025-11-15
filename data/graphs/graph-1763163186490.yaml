@@ -1,9 +1,28 @@
-nodes: []
-edges: []
+nodes:
+  - id: node_1
+    label: Francis
+    type: person
+  - id: node_2
+    label: fun
+    type: concept
+  - id: node_3
+    label: mischief
+    type: concept
+  - id: node_4
+    label: potatoes
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: has idea
+  - source: node_1
+    target: node_3
+    label: has idea
+  - source: node_1
+    target: node_4
+    label: has idea
 metadata:
-  created_at: '2025-11-15T00:04:06.265Z'
-  updated_at: '2025-11-15T00:04:06.265Z'
-  title: |-
-    Graph from Daemon (computing)
-    Computer program that runs as a...
-  description: Extracted from 8054 characters of text
+  created_at: '2025-11-15T00:33:42.634Z'
+  updated_at: '2025-11-15T00:33:42.634Z'
+  title: 'Graph from Francis was a cat who had 3 ideas: fun, mischief, ...'
+  description: Extracted from 64 characters of text
