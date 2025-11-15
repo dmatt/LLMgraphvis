@@ -3,13 +3,13 @@ nodes:
     label: Universe
     type: concept
   - id: node_2
-    label: Galaxy
+    label: Galaxies
     type: concept
   - id: node_3
-    label: Star
+    label: Stars
     type: concept
   - id: node_4
-    label: Planet
+    label: Planets
     type: concept
   - id: node_5
     label: Solar System
@@ -19,13 +19,13 @@ nodes:
     type: concept
   - id: node_7
     label: Earth
-    type: concept
+    type: location
   - id: node_8
     label: Moon
-    type: concept
+    type: location
   - id: node_9
     label: Mars
-    type: concept
+    type: location
 edges:
   - source: node_1
     target: node_2
@@ -38,19 +38,25 @@ edges:
     label: contains
   - source: node_5
     target: node_6
-    label: has center
-  - source: node_7
-    target: node_6
-    label: orbits around
-  - source: node_8
+    label: has center as
+  - source: node_6
     target: node_7
-    label: orbits around
-  - source: node_9
-    target: node_6
-    label: is fourth planet from
+    label: is orbited by
+  - source: node_7
+    target: node_8
+    label: is orbited by
+  - source: node_6
+    target: node_9
+    label: is orbited by
+  - source: node_5
+    target: node_7
+    label: includes
+  - source: node_5
+    target: node_9
+    label: includes
 metadata:
-  created_at: '2025-11-15T00:54:50.774Z'
-  updated_at: '2025-11-15T00:54:50.774Z'
+  created_at: '2025-11-15T00:58:03.588Z'
+  updated_at: '2025-11-15T00:58:03.588Z'
   title: Graph from The universe consists of galaxies, stars, and plan...
   description: Extracted from 197 characters of text
   theme:
