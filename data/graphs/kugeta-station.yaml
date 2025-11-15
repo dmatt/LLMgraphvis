@@ -1,0 +1,42 @@
+nodes:
+  - id: node_1
+    label: Kugeta Station
+    type: location
+  - id: node_2
+    label: Mooka
+    type: location
+  - id: node_3
+    label: Tochigi Prefecture
+    type: location
+  - id: node_4
+    label: Mooka Railway
+    type: organization
+edges:
+  - source: node_1
+    target: node_2
+    label: located in
+  - source: node_1
+    target: node_3
+    label: situated in
+  - source: node_4
+    target: node_1
+    label: operates
+metadata:
+  created_at: '2025-11-15T02:38:55.042Z'
+  updated_at: '2025-11-15T02:38:55.042Z'
+  title: |-
+    Graph from # Kugeta Station
+
+    Kugeta Station (久下田駅, Kugeta-eki...
+  description: Extracted from 142 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3
