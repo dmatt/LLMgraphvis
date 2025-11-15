@@ -236,6 +236,7 @@ export default function Home() {
 
   const startExtraction = () => {
     console.log('Starting extraction...');
+    console.log('Text length:', textContent.length);
     
     setIsStreaming(true);
     
@@ -247,6 +248,8 @@ export default function Home() {
     
     const graphFilename = selectedFile?.name.replace(/\.(txt|md)$/, '.yaml') || 
                           `graph-${Date.now()}.yaml`;
+    
+    console.log('Graph filename:', graphFilename);
     
     // Simulate progressive loading with timeout messages
     const timeoutId1 = setTimeout(() => {
@@ -271,24 +274,36 @@ export default function Home() {
       credentials: 'include'
     })
     .then(response => {
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+      
       if (!response.ok) {
-        throw new Error('Extraction failed');
+        return response.json().then(err => {
+          throw new Error(err.error || 'Extraction failed');
+        });
       }
       return response.json();
     })
     .then((graph: Graph) => {
+      console.log('Received graph:', graph);
+      console.log('Nodes count:', graph.nodes?.length);
+      console.log('Edges count:', graph.edges?.length);
+      
       // Clear timeouts
       clearTimeout(timeoutId1);
       clearTimeout(timeoutId2);
       
       // Update with the final YAML
       const yamlStr = yaml.dump(graph, { indent: 2 });
+      console.log('Generated YAML length:', yamlStr.length);
+      
       setYamlContent(yamlStr);
       setIsYamlModified(false); // Mark as saved since backend already saved it
       updateVisualization(graph);
       
       // Set the selected file to the newly created graph
       if (graphFilename) {
+        console.log('Setting selected file:', graphFilename);
         setSelectedFile({ name: graphFilename, type: 'yaml' });
       }
       
@@ -308,11 +323,17 @@ export default function Home() {
       clearTimeout(timeoutId2);
       
       console.error('Extraction error:', error);
+      console.error('Error stack:', error.stack);
       setIsStreaming(false);
+      
+      // Try to show more detailed error
+      const errorMsg = error.message || "Please try again with different text";
+      
+      setYamlContent(`# Extraction failed\n# Error: ${errorMsg}`);
       
       toast({
         title: "Extraction failed",
-        description: error.message || "Please try again with different text",
+        description: errorMsg,
         variant: "destructive"
       });
     });

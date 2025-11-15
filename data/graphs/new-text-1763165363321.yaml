@@ -1,0 +1,61 @@
+nodes:
+  - id: node_1
+    label: Artificial Intelligence
+    type: concept
+  - id: node_2
+    label: Healthcare
+    type: concept
+  - id: node_3
+    label: OpenAI
+    type: organization
+  - id: node_4
+    label: GPT models
+    type: technology
+  - id: node_5
+    label: Medical Data
+    type: concept
+  - id: node_6
+    label: Doctors
+    type: person
+  - id: node_7
+    label: Stanford Hospital
+    type: organization
+  - id: node_8
+    label: AI tools
+    type: technology
+  - id: node_9
+    label: Patient Diagnosis
+    type: concept
+  - id: node_10
+    label: Machine Learning Algorithms
+    type: technology
+  - id: node_11
+    label: Medical Images
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: transforms
+  - source: node_3
+    target: node_4
+    label: developed
+  - source: node_4
+    target: node_5
+    label: analyzes
+  - source: node_6
+    target: node_7
+    label: work in
+  - source: node_6
+    target: node_8
+    label: use
+  - source: node_8
+    target: node_9
+    label: improves
+  - source: node_10
+    target: node_11
+    label: processes
+metadata:
+  created_at: '2025-11-15T00:09:44.681Z'
+  updated_at: '2025-11-15T00:09:44.681Z'
+  title: Graph from Artificial Intelligence is transforming healthcare...
+  description: Extracted from 263 characters of text

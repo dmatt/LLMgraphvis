@@ -274,21 +274,30 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
     const timeout = setTimeout(() => controller.abort(), 30000); // 30 second timeout
     
     const response = await openai.chat.completions.create({
-      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-      model: "gpt-5",
+      model: "gpt-4o", // Using gpt-4o which is more reliable
       messages: [
         { role: "system", content: EXTRACTION_PROMPT },
         { role: "user", content: text.slice(0, 4000) } // Limit input to 4000 chars for faster processing
       ],
       response_format: { type: "json_object" },
-      max_completion_tokens: 2048, // Reduce for faster response
+      max_tokens: 2048, // Reduce for faster response
     });
     
     clearTimeout(timeout);
     
     console.log("OpenAI response received");
     const content = response.choices[0]?.message?.content || "{}";
-    const extractedData = JSON.parse(content);
+    console.log("OpenAI raw response:", content);
+    
+    let extractedData;
+    try {
+      extractedData = JSON.parse(content);
+    } catch (parseError) {
+      console.error("Failed to parse OpenAI response:", parseError);
+      console.log("Content that failed to parse:", content);
+      // If parsing fails, return fallback
+      return createSimpleExtraction(text);
+    }
     
     // Add metadata
     const now = new Date().toISOString();
@@ -304,6 +313,12 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
     };
 
     console.log(`Extraction complete: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+    
+    // If we got an empty response, use fallback
+    if (graph.nodes.length === 0 && graph.edges.length === 0) {
+      console.log("Empty extraction result, using fallback extraction");
+      return createSimpleExtraction(text);
+    }
     return graph;
   } catch (error: any) {
     console.error("Error extracting graph:", error);
