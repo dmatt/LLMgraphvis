@@ -17,8 +17,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useIsMobile, useIsTablet } from "@/hooks/useMediaQuery";
 import type { Node, Graph, FileMetadata } from "@shared/schema";
 import * as yaml from "js-yaml";
-import { Sparkles } from "lucide-react";
+import { Sparkles, BookOpen } from "lucide-react";
 import Home from "./Home";
+import { useRandomWikipediaArticle } from "@/hooks/useRandomWikipediaArticle";
 
 interface GraphData {
   nodes: Array<Node & { x?: number; y?: number; vx?: number; vy?: number }>;
@@ -172,6 +173,17 @@ export default function HomeMobile() {
         variant: "destructive" 
       });
     },
+  });
+
+  // Fetch random Wikipedia article
+  const wikipediaMutation = useRandomWikipediaArticle({
+    onSuccess: (data) => {
+      setTextContent(data.content);
+      setIsTextModified(true);
+      // Set a new filename based on the article title
+      const filename = `wikipedia-${data.title.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 50)}.txt`;
+      setSelectedFile({ name: filename, type: 'text' });
+    }
   });
 
   // Delete file
@@ -589,21 +601,39 @@ export default function HomeMobile() {
             <div className="h-full flex flex-col">
               <div className="p-3 border-b border-border flex justify-between items-center">
                 <span className="text-sm font-medium">Text Editor</span>
-                <Button
-                  size="sm"
-                  onClick={handleExtractFromText}
-                  disabled={!textContent.trim() || isStreaming}
-                  data-testid="button-mobile-extract"
-                >
-                  {isStreaming ? (
-                    <>Extracting...</>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3 h-3 mr-1" />
-                      Extract
-                    </>
-                  )}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => wikipediaMutation.mutate()}
+                    disabled={wikipediaMutation.isPending}
+                    data-testid="button-mobile-wikipedia"
+                  >
+                    {wikipediaMutation.isPending ? (
+                      <>Loading...</>
+                    ) : (
+                      <>
+                        <BookOpen className="w-3 h-3 mr-1" />
+                        Wiki
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleExtractFromText}
+                    disabled={!textContent.trim() || isStreaming}
+                    data-testid="button-mobile-extract"
+                  >
+                    {isStreaming ? (
+                      <>Extracting...</>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Extract
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               <div className="flex-1">
                 <SimpleTextEditor
