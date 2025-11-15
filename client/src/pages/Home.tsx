@@ -613,52 +613,58 @@ export default function Home() {
           <ResizablePanel defaultSize={35} minSize={25} maxSize={50}>
             <div className="h-full flex flex-col">
               <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "edit" | "view")}>
-                <div className="border-b border-border px-4 py-2 flex items-center justify-between">
-                  <TabsList className="h-8">
-                    <TabsTrigger value="edit" className="text-xs">
-                      <Code className="w-3 h-3 mr-1" />
-                      Edit
-                    </TabsTrigger>
-                    <TabsTrigger value="view" className="text-xs">
-                      <Eye className="w-3 h-3 mr-1" />
-                      View
-                    </TabsTrigger>
-                  </TabsList>
-                  {activeTab === "edit" && (
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => wikipediaMutation.mutate()}
-                        disabled={wikipediaMutation.isPending}
-                        data-testid="button-random-wikipedia"
-                      >
-                        {wikipediaMutation.isPending ? (
-                          <>Loading...</>
-                        ) : (
-                          <>
-                            <BookOpen className="w-3 h-3 mr-1" />
-                            Random Article
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={handleExtractFromText}
-                        disabled={!textContent.trim() || isStreaming}
-                        data-testid="button-extract-graph"
-                      >
-                        {isStreaming ? (
-                          <>Extracting...</>
-                        ) : (
-                          <>
-                            <Sparkles className="w-3 h-3 mr-1" />
-                            Extract Graph
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  )}
+                <div className="border-b border-border px-2 sm:px-4 py-2">
+                  <div className="flex items-center justify-between">
+                    <TabsList className="h-8">
+                      <TabsTrigger value="edit" className="text-xs">
+                        <Code className="w-3 h-3 mr-1" />
+                        Edit
+                      </TabsTrigger>
+                      <TabsTrigger value="view" className="text-xs">
+                        <Eye className="w-3 h-3 mr-1" />
+                        View
+                      </TabsTrigger>
+                    </TabsList>
+                    {activeTab === "edit" && (
+                      <div className="flex items-center gap-1 sm:gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => wikipediaMutation.mutate()}
+                          disabled={wikipediaMutation.isPending}
+                          data-testid="button-random-wikipedia"
+                          className="text-xs sm:text-sm"
+                        >
+                          {wikipediaMutation.isPending ? (
+                            <>Loading...</>
+                          ) : (
+                            <>
+                              <BookOpen className="w-3 h-3 sm:mr-1" />
+                              <span className="hidden sm:inline">Random Article</span>
+                              <span className="sm:hidden">Wiki</span>
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={handleExtractFromText}
+                          disabled={!textContent.trim() || isStreaming}
+                          data-testid="button-extract-graph"
+                          className="text-xs sm:text-sm"
+                        >
+                          {isStreaming ? (
+                            <>Extracting...</>
+                          ) : (
+                            <>
+                              <Sparkles className="w-3 h-3 sm:mr-1" />
+                              <span className="hidden sm:inline">Extract Graph</span>
+                              <span className="sm:hidden">Extract</span>
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 
                 <TabsContent value="edit" className="flex-1 mt-0 h-full">
