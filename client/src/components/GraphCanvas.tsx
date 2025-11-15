@@ -47,12 +47,14 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
 
   useEffect(() => {
     if (graphRef.current) {
-      graphRef.current.d3Force('charge').strength(-300);
-      graphRef.current.d3Force('link').distance(80);
+      // Make nodes cluster tighter
+      graphRef.current.d3Force('charge').strength(-150);  // Less repulsion
+      graphRef.current.d3Force('link').distance(50);      // Shorter links
       graphRef.current.d3Force('collision', 
         graphRef.current.d3Force('collision') || 
-        (window as any).d3?.forceCollide?.(30)
+        (window as any).d3?.forceCollide?.(20)           // Smaller collision radius
       );
+      graphRef.current.d3Force('center').strength(0.5);   // Stronger centering
     }
   }, [data]);
 
@@ -128,11 +130,13 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           
-          const maxWidth = 80 / globalScale;
+          // Much larger max width - only truncate really long labels
+          const maxWidth = 200 / globalScale;  // Increased from 80 to 200
           const textMetrics = ctx.measureText(label);
           let displayText = label;
           
-          if (textMetrics.width > maxWidth) {
+          // Only truncate if it's really long
+          if (textMetrics.width > maxWidth && label.length > 30) {
             let truncated = label;
             while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
               truncated = truncated.slice(0, -1);
