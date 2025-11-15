@@ -1,0 +1,60 @@
+nodes:
+  - id: node_1
+    label: New Moon Rising
+    type: concept
+  - id: node_2
+    label: Wolfmother
+    type: organization
+  - id: node_3
+    label: Cosmic Egg
+    type: concept
+  - id: node_4
+    label: New Moon Rising Tour
+    type: event
+  - id: node_5
+    label: Australian Recording Industry Association
+    type: organization
+  - id: node_6
+    label: '2009'
+    type: event
+  - id: node_7
+    label: Australia
+    type: location
+edges:
+  - source: node_1
+    target: node_2
+    label: created by
+  - source: node_1
+    target: node_3
+    label: featured on
+  - source: node_4
+    target: node_2
+    label: organized by
+  - source: node_1
+    target: node_4
+    label: shares name with
+  - source: node_5
+    target: node_1
+    label: ranked as 49th best-selling single by
+  - source: node_7
+    target: node_6
+    label: context for song sales
+metadata:
+  created_at: '2025-11-15T22:37:14.678Z'
+  updated_at: '2025-11-15T22:37:14.678Z'
+  title: |-
+    Graph from # New Moon Rising (song)
+
+    "New Moon Rising" is a s...
+  description: Extracted from 493 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

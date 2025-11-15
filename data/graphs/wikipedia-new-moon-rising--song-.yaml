@@ -1,0 +1,595 @@
+nodes:
+  - id: node_1
+    label: New Moon Rising
+    type: concept
+    __indexColor: '#e8000e'
+    index: 0
+    x: 180.431683254632
+    'y': 667.5589696648567
+    vx: 0.02047538405407236
+    vy: 0.45994731664678956
+  - id: node_2
+    label: Wolfmother
+    type: organization
+    __indexColor: '#d4000f'
+    index: 1
+    x: 14.2149381783667
+    'y': 531.590886431197
+    vx: -0.1618158982980549
+    vy: 0.31650133575888556
+  - id: node_3
+    label: Cosmic Egg
+    type: concept
+    __indexColor: '#c00010'
+    index: 2
+    x: 357.2746621109629
+    'y': 755.533439521662
+    vx: 0.2627616135665424
+    vy: 0.5310991588018849
+  - id: node_4
+    label: New Moon Rising Tour
+    type: event
+    __indexColor: '#ac0011'
+    index: 3
+    x: 349.484276586284
+    'y': 465.30596268565625
+    vx: 0.22896235718474317
+    vy: 0.20487226501178532
+  - id: node_5
+    label: Australian Recording Industry Association
+    type: organization
+    __indexColor: '#980012'
+    index: 4
+    x: -64.81853267311077
+    'y': 741.4798095804715
+    vx: -0.3010223866029572
+    vy: 0.5454000355685426
+  - id: node_6
+    label: '2009'
+    type: event
+    __indexColor: '#840013'
+    index: 5
+    x: 646.7057232146364
+    'y': 316.5123709713985
+    vx: 0.3434462453986796
+    vy: 0.1104404573244734
+  - id: node_7
+    label: Australia
+    type: location
+    __indexColor: '#700014'
+    index: 6
+    x: 880.7018525970215
+    'y': 502.8676351605641
+    vx: 0.49921844747667893
+    vy: 0.2241607743847156
+  - id: node_8
+    label: Gregorian Calendar
+    type: concept
+    __indexColor: '#5c0015'
+    index: 7
+    x: 689.955988987557
+    'y': 281.72222886700996
+    vx: 0.3252768038739422
+    vy: 0.08776025300172413
+  - id: node_9
+    label: International Year of Astronomy
+    type: event
+    __indexColor: '#480016'
+    index: 8
+    x: 265.5772357045175
+    'y': 32.873587690518555
+    vx: 0.1671148885703132
+    vy: -0.27376142448708785
+  - id: node_10
+    label: Galileo Galilei
+    type: person
+    __indexColor: '#340017'
+    index: 9
+    x: 259.03267921099507
+    'y': 90.72274812205046
+    vx: 0.22565184957282944
+    vy: -0.268213879463715
+  - id: node_11
+    label: Astronomia Nova
+    type: concept
+    __indexColor: '#200018'
+    index: 10
+    x: 212.06663444874454
+    'y': -3.803831353544563
+    vx: 0.1438979454761834
+    vy: -0.2448774769197903
+  - id: node_12
+    label: Johannes Kepler
+    type: person
+    __indexColor: '#0c0019'
+    index: 11
+    x: 154.50867278616602
+    'y': -7.335572647556839
+    vx: 0.14655331197957616
+    vy: -0.3303653502644416
+  - id: node_13
+    label: International Year of Natural Fibres
+    type: event
+    __indexColor: '#f8001a'
+    index: 12
+    x: -72.36943526655797
+    'y': -226.01816361711096
+    vx: -0.28732894702563017
+    vy: -0.49840054883508045
+  - id: node_14
+    label: United Nations
+    type: organization
+    __indexColor: '#e4001b'
+    index: 13
+    x: 323.09733560436473
+    'y': 30.1291308194039
+    vx: 0.17223872982702568
+    vy: -0.32016909180788994
+  - id: node_15
+    label: Year of the Gorilla
+    type: event
+    __indexColor: '#d0001c'
+    index: 14
+    x: -169.72939440106512
+    'y': 303.1299567786955
+    vx: -0.48845409518962635
+    vy: 0.09266065092108945
+  - id: node_16
+    label: United Nations General Assembly
+    type: organization
+    __indexColor: '#bc001d'
+    index: 15
+    x: -22.18520428913163
+    'y': -251.5585639948586
+    vx: -0.2968191371755793
+    vy: -0.5134213953144285
+  - id: node_17
+    label: UNEP
+    type: organization
+    __indexColor: '#a8001e'
+    index: 16
+    x: -117.62698281045654
+    'y': 322.93829081544067
+    vx: -0.49772253202340233
+    vy: 0.11845679169883416
+  - id: node_18
+    label: UNESCO
+    type: organization
+    __indexColor: '#94001f'
+    index: 17
+    x: -212.07022205004182
+    'y': 266.7347122678781
+    vx: -0.4871408317051708
+    vy: 0.08548473161786509
+  - id: node_19
+    label: International Year of Reconciliation
+    type: event
+    __indexColor: '#800020'
+    index: 18
+    x: 30.45765985867603
+    'y': -270.10308607456545
+    vx: -0.30572269640021116
+    vy: -0.5470629144758771
+  - id: node_20
+    label: Pisa
+    type: location
+  - id: node_21
+    label: Duchy of Florence
+    type: location
+  - id: node_22
+    label: Observational Astronomy
+    type: concept
+  - id: node_23
+    label: Scientific Method
+    type: concept
+  - id: node_24
+    label: Modern Science
+    type: concept
+  - id: node_25
+    label: Thermoscope
+    type: technology
+  - id: node_26
+    label: Military Compass
+    type: technology
+  - id: node_27
+    label: Improved Telescope
+    type: technology
+  - id: node_28
+    label: Microscope
+    type: technology
+  - id: node_29
+    label: Roman Inquisition
+    type: organization
+  - id: node_30
+    label: Catholic Church
+    type: organization
+  - id: node_31
+    label: Copernican Heliocentrism
+    type: concept
+  - id: node_32
+    label: Dialogue Concerning Two Chief World Systems
+    type: event
+  - id: node_33
+    label: Pope Urban VIII
+    type: person
+  - id: node_34
+    label: Jesuits
+    type: organization
+  - id: node_35
+    label: House Arrest
+    type: event
+  - id: node_36
+    label: Two New Sciences
+    type: event
+edges:
+  - source:
+      id: node_1
+      label: New Moon Rising
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 56.30383381739575
+      'y': 256.3388843156388
+      vx: -2.521941854861326
+      vy: -3.8403922991053707
+    target:
+      id: node_2
+      label: Wolfmother
+      type: organization
+      __indexColor: '#d80002'
+      index: 1
+      x: 21.338596794750952
+      'y': 203.13186545200688
+      vx: 4.990094900470452
+      vy: 7.57761131811292
+    label: created by
+  - source:
+      id: node_1
+      label: New Moon Rising
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 56.30383381739575
+      'y': 256.3388843156388
+      vx: 1.1364690368703447
+      vy: 1.0302180088201789
+    target:
+      id: node_3
+      label: Cosmic Egg
+      type: concept
+      __indexColor: '#c40003'
+      index: 2
+      x: 98.93401238633817
+      'y': 295.4546711596388
+      vx: -4.677741404240973
+      vy: -4.253860471419586
+    label: featured on
+  - source:
+      id: node_4
+      label: New Moon Rising Tour
+      type: event
+      __indexColor: '#b00004'
+      index: 3
+      x: 79.2029539140581
+      'y': 197.28509035403007
+      vx: -4.06900979801487
+      vy: 0.3845585184884076
+    target:
+      id: node_2
+      label: Wolfmother
+      type: organization
+      __indexColor: '#d80002'
+      index: 1
+      x: 21.338596794750952
+      'y': 203.13186545200688
+      vx: 4.047624725346038
+      vy: -0.44583375661953406
+    label: organized by
+  - source:
+      id: node_1
+      label: New Moon Rising
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 56.30383381739575
+      'y': 256.3388843156388
+      vx: 1.5869447711843072
+      vy: -4.177116386052636
+    target:
+      id: node_4
+      label: New Moon Rising Tour
+      type: event
+      __indexColor: '#b00004'
+      index: 3
+      x: 79.2029539140581
+      'y': 197.28509035403007
+      vx: -3.2251336566933286
+      vy: 8.262742707864213
+    label: shares name with
+  - source:
+      id: node_5
+      label: Australian Recording Industry Association
+      type: organization
+      __indexColor: '#9c0005'
+      index: 4
+      x: 3.8147017303887276
+      'y': 281.4625880959948
+      vx: 5.919250096733271
+      vy: -2.801403268366579
+    target:
+      id: node_1
+      label: New Moon Rising
+      type: concept
+      __indexColor: '#ec0001'
+      index: 0
+      x: 56.30383381739575
+      'y': 256.3388843156388
+      vx: -1.4983165624248962
+      vy: 0.6761925504380596
+    label: ranked as 49th best-selling single by
+  - source:
+      id: node_7
+      label: Australia
+      type: location
+      __indexColor: '#740007'
+      index: 6
+      x: 539.7124323725836
+      'y': 245.8846439853865
+      vx: 1.7772588749957032
+      vy: -3.2314761361423034
+    target:
+      id: node_6
+      label: '2009'
+      type: event
+      __indexColor: '#880006'
+      index: 5
+      x: 565.7328143854681
+      'y': 196.87901948713778
+      vx: -0.7997456376624449
+      vy: 1.6107240000635568
+    label: context for song sales
+  - source:
+      id: node_6
+      label: '2009'
+      type: event
+      __indexColor: '#840013'
+      index: 5
+      x: 646.7057232146364
+      'y': 316.5123709713985
+      vx: 0.3434462453986796
+      vy: 0.1104404573244734
+    target:
+      id: node_8
+      label: Gregorian Calendar
+      type: concept
+      __indexColor: '#5c0015'
+      index: 7
+      x: 689.955988987557
+      'y': 281.72222886700996
+      vx: 0.3252768038739422
+      vy: 0.08776025300172413
+    label: based on
+  - source:
+      id: node_9
+      label: International Year of Astronomy
+      type: event
+      __indexColor: '#480016'
+      index: 8
+      x: 265.5772357045175
+      'y': 32.873587690518555
+      vx: 0.1671148885703132
+      vy: -0.27376142448708785
+    target:
+      id: node_10
+      label: Galileo Galilei
+      type: person
+      __indexColor: '#340017'
+      index: 9
+      x: 259.03267921099507
+      'y': 90.72274812205046
+      vx: 0.22565184957282944
+      vy: -0.268213879463715
+    label: dedicated to
+  - source:
+      id: node_9
+      label: International Year of Astronomy
+      type: event
+      __indexColor: '#480016'
+      index: 8
+      x: 265.5772357045175
+      'y': 32.873587690518555
+      vx: 0.1671148885703132
+      vy: -0.27376142448708785
+    target:
+      id: node_11
+      label: Astronomia Nova
+      type: concept
+      __indexColor: '#200018'
+      index: 10
+      x: 212.06663444874454
+      'y': -3.803831353544563
+      vx: 0.1438979454761834
+      vy: -0.2448774769197903
+    label: commemorates
+  - source:
+      id: node_11
+      label: Astronomia Nova
+      type: concept
+      __indexColor: '#200018'
+      index: 10
+      x: 212.06663444874454
+      'y': -3.803831353544563
+      vx: 0.1438979454761834
+      vy: -0.2448774769197903
+    target:
+      id: node_12
+      label: Johannes Kepler
+      type: person
+      __indexColor: '#0c0019'
+      index: 11
+      x: 154.50867278616602
+      'y': -7.335572647556839
+      vx: 0.14655331197957616
+      vy: -0.3303653502644416
+    label: created by
+  - source:
+      id: node_9
+      label: International Year of Astronomy
+      type: event
+      __indexColor: '#480016'
+      index: 8
+      x: 265.5772357045175
+      'y': 32.873587690518555
+      vx: 0.1671148885703132
+      vy: -0.27376142448708785
+    target:
+      id: node_14
+      label: United Nations
+      type: organization
+      __indexColor: '#e4001b'
+      index: 13
+      x: 323.09733560436473
+      'y': 30.1291308194039
+      vx: 0.17223872982702568
+      vy: -0.32016909180788994
+    label: designated by
+  - source:
+      id: node_13
+      label: International Year of Natural Fibres
+      type: event
+      __indexColor: '#f8001a'
+      index: 12
+      x: -72.36943526655797
+      'y': -226.01816361711096
+      vx: -0.28732894702563017
+      vy: -0.49840054883508045
+    target:
+      id: node_16
+      label: United Nations General Assembly
+      type: organization
+      __indexColor: '#bc001d'
+      index: 15
+      x: -22.18520428913163
+      'y': -251.5585639948586
+      vx: -0.2968191371755793
+      vy: -0.5134213953144285
+    label: declared by
+  - source:
+      id: node_15
+      label: Year of the Gorilla
+      type: event
+      __indexColor: '#d0001c'
+      index: 14
+      x: -169.72939440106512
+      'y': 303.1299567786955
+      vx: -0.48845409518962635
+      vy: 0.09266065092108945
+    target:
+      id: node_17
+      label: UNEP
+      type: organization
+      __indexColor: '#a8001e'
+      index: 16
+      x: -117.62698281045654
+      'y': 322.93829081544067
+      vx: -0.49772253202340233
+      vy: 0.11845679169883416
+    label: declared by
+  - source:
+      id: node_15
+      label: Year of the Gorilla
+      type: event
+      __indexColor: '#d0001c'
+      index: 14
+      x: -169.72939440106512
+      'y': 303.1299567786955
+      vx: -0.48845409518962635
+      vy: 0.09266065092108945
+    target:
+      id: node_18
+      label: UNESCO
+      type: organization
+      __indexColor: '#94001f'
+      index: 17
+      x: -212.07022205004182
+      'y': 266.7347122678781
+      vx: -0.4871408317051708
+      vy: 0.08548473161786509
+    label: declared by
+  - source:
+      id: node_19
+      label: International Year of Reconciliation
+      type: event
+      __indexColor: '#800020'
+      index: 18
+      x: 30.45765985867603
+      'y': -270.10308607456545
+      vx: -0.30572269640021116
+      vy: -0.5470629144758771
+    target:
+      id: node_16
+      label: United Nations General Assembly
+      type: organization
+      __indexColor: '#bc001d'
+      index: 15
+      x: -22.18520428913163
+      'y': -251.5585639948586
+      vx: -0.2968191371755793
+      vy: -0.5134213953144285
+    label: declared by
+  - source: node_10
+    target: node_20
+    label: born in
+  - source: node_20
+    target: node_21
+    label: part of
+  - source: node_10
+    target: node_22
+    label: father of
+  - source: node_10
+    target: node_23
+    label: father of
+  - source: node_10
+    target: node_24
+    label: father of
+  - source: node_10
+    target: node_25
+    label: developer of
+  - source: node_10
+    target: node_26
+    label: inventor of
+  - source: node_10
+    target: node_27
+    label: creator of
+  - source: node_10
+    target: node_28
+    label: built
+  - source: node_10
+    target: node_31
+    label: championed
+  - source: node_31
+    target: node_30
+    label: opposed by
+  - source: node_29
+    target: node_31
+    label: investigated
+  - source: node_10
+    target: node_32
+    label: defended views in
+  - source: node_10
+    target: node_33
+    label: alienated
+  - source: node_10
+    target: node_34
+    label: alienated
+  - source: node_10
+    target: node_35
+    label: lived under
+  - source: node_10
+    target: node_36
+    label: wrote
+metadata:
+  created_at: '2025-11-15T22:37:58.578Z'
+  updated_at: '2025-11-15T22:38:04.146Z'
+  title: Expanded Graph
+  description: Merged graph with 36 nodes and 32 edges
