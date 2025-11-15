@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { extractGraphFromText, extractGraphFromTextStream } from "./openai";
 import { extractGraphRequestSchema, type Graph } from "@shared/schema";
 import { z } from "zod";
-import { getRandomWikipediaArticle } from "./wikipedia";
+import { getRandomWikipediaArticle, searchWikipediaArticle } from "./wikipedia";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Text file endpoints
@@ -83,6 +83,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Extract and merge graph - for incremental additions
+  // Helper function to normalize labels for deduplication
+  const normalizeLabel = (label: string): string => {
+    return label
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, ' ') // Collapse multiple spaces to single space
+      .replace(/[^\w\s-]/g, ''); // Remove punctuation except hyphens
+  };
+
+  app.post("/api/extract-merge", async (req, res) => {
+    console.log("POST /api/extract-merge received");
+    
+    try {
+      const { text, existingGraph } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+      
+      console.log(`Extracting graph from ${text.length} characters to merge with existing graph`);
+      
+      // Extract new graph from text
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Request timeout')), 35000)
+      );
+      
+      const extractPromise = extractGraphFromText(text);
+      const newGraph = await Promise.race([extractPromise, timeoutPromise]) as any;
+      
+      // If there's an existing graph, merge the new nodes and edges
+      let mergedGraph: Graph;
+      
+      if (existingGraph && existingGraph.nodes && existingGraph.edges) {
+        console.log(`Merging with existing graph: ${existingGraph.nodes.length} nodes, ${existingGraph.edges.length} edges`);
+        
+        // Create a map of existing node labels to IDs for deduplication
+        const existingNodeMap = new Map<string, string>();
+        existingGraph.nodes.forEach((node: any) => {
+          existingNodeMap.set(normalizeLabel(node.label), node.id);
+        });
+        
+        // Find the highest node ID number to continue from
+        let maxNodeId = 0;
+        existingGraph.nodes.forEach((node: any) => {
+          const match = node.id.match(/node_(\d+)/);
+          if (match) {
+            maxNodeId = Math.max(maxNodeId, parseInt(match[1]));
+          }
+        });
+        
+        // Process new nodes - deduplicate and renumber
+        const nodeIdMap = new Map<string, string>();
+        const mergedNodes = [...existingGraph.nodes];
+        let nodeCounter = maxNodeId + 1;
+        
+        newGraph.nodes.forEach((node: any) => {
+          const normalizedLabel = normalizeLabel(node.label);
+          console.log(`Processing node: "${node.label}" -> normalized: "${normalizedLabel}"`);
+          
+          // Check if a node with this label already exists
+          if (existingNodeMap.has(normalizedLabel)) {
+            // Map the new node's ID to the existing node's ID
+            const existingId = existingNodeMap.get(normalizedLabel)!;
+            console.log(`  Found existing node with ID: ${existingId}`);
+            nodeIdMap.set(node.id, existingId);
+          } else {
+            // Add as a new node with a new ID
+            const newNodeId = `node_${nodeCounter++}`;
+            console.log(`  Creating new node with ID: ${newNodeId}`);
+            nodeIdMap.set(node.id, newNodeId);
+            mergedNodes.push({
+              ...node,
+              id: newNodeId
+            });
+            existingNodeMap.set(normalizedLabel, newNodeId);
+          }
+        });
+        
+        // Process new edges - update IDs and check for duplicates
+        const existingEdgeSet = new Set(
+          existingGraph.edges.map((e: any) => `${e.source}-${e.target}-${e.label}`)
+        );
+        
+        const mergedEdges = [...existingGraph.edges];
+        
+        newGraph.edges.forEach((edge: any) => {
+          const newSource = nodeIdMap.get(edge.source) || edge.source;
+          const newTarget = nodeIdMap.get(edge.target) || edge.target;
+          const edgeKey = `${newSource}-${newTarget}-${edge.label}`;
+          
+          // Only add if this exact edge doesn't already exist
+          if (!existingEdgeSet.has(edgeKey)) {
+            mergedEdges.push({
+              ...edge,
+              source: newSource,
+              target: newTarget
+            });
+          }
+        });
+        
+        mergedGraph = {
+          nodes: mergedNodes,
+          edges: mergedEdges,
+          metadata: {
+            ...existingGraph.metadata,
+            updated_at: new Date().toISOString(),
+            description: `Merged graph with ${mergedNodes.length} nodes and ${mergedEdges.length} edges`
+          }
+        };
+        
+        console.log(`Merged graph: ${mergedGraph.nodes.length} nodes, ${mergedGraph.edges.length} edges`);
+      } else {
+        // No existing graph, just use the new one
+        mergedGraph = newGraph;
+      }
+      
+      res.json(mergedGraph);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
+        res.status(400).json({ error: error.errors });
+      } else {
+        console.error("Extraction error:", error);
+        res.status(500).json({ error: "Failed to extract and merge knowledge graph" });
+      }
+    }
+  });
+
   // Extract graph from text using OpenAI
   app.post("/api/extract", async (req, res) => {
     console.log("POST /api/extract received");
@@ -147,6 +276,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching Wikipedia article:", error);
       res.status(500).json({ error: "Failed to fetch Wikipedia article" });
+    }
+  });
+
+  // Search Wikipedia for a specific term
+  app.get("/api/wikipedia/search", async (req, res) => {
+    const { term } = req.query;
+    console.log(`GET /api/wikipedia/search?term=${term}`);
+    
+    if (!term || typeof term !== 'string') {
+      return res.status(400).json({ error: "Search term is required" });
+    }
+    
+    try {
+      const article = await searchWikipediaArticle(term);
+      res.json(article);
+    } catch (error) {
+      console.error("Error searching Wikipedia:", error);
+      res.status(500).json({ error: "Failed to search Wikipedia" });
     }
   });
 

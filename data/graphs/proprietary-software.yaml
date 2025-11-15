@@ -1,0 +1,84 @@
+nodes:
+  - id: node_1
+    label: Proprietary Software
+    type: concept
+  - id: node_2
+    label: Creator
+    type: person
+  - id: node_3
+    label: Modern Copyright Law
+    type: concept
+  - id: node_4
+    label: Intellectual Property Law
+    type: concept
+  - id: node_5
+    label: Freedom Restriction
+    type: concept
+  - id: node_6
+    label: Non-Free Software
+    type: concept
+  - id: node_7
+    label: Free and Open-Source Software
+    type: concept
+  - id: node_8
+    label: EULA
+    type: concept
+  - id: node_9
+    label: CC BY-NC
+    type: concept
+  - id: node_10
+    label: Closed-Source Software
+    type: concept
+  - id: node_11
+    label: Source-Available Software
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: grants legal monopoly to
+  - source: node_1
+    target: node_3
+    label: protected by
+  - source: node_1
+    target: node_4
+    label: protected by
+  - source: node_1
+    target: node_5
+    label: results in
+  - source: node_1
+    target: node_6
+    label: subset of
+  - source: node_6
+    target: node_7
+    label: in contrast to
+  - source: node_1
+    target: node_8
+    label: restricted by
+  - source: node_1
+    target: node_9
+    label: not considered
+  - source: node_1
+    target: node_10
+    label: can be classified as
+  - source: node_1
+    target: node_11
+    label: can be classified as
+metadata:
+  created_at: '2025-11-15T03:12:36.452Z'
+  updated_at: '2025-11-15T03:12:36.452Z'
+  title: |-
+    Graph from # Proprietary software
+
+    Proprietary software is so...
+  description: Extracted from 741 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

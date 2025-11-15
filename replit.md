@@ -13,6 +13,9 @@ The application features a clean, minimalist design inspired by Linear and Obser
 - **OpenAI Integration**: Connected GPT-5 for real entity and relationship extraction from text
 - **File Browser**: Created file management system with create/load/save/delete operations
 - **Real-time Updates**: YAML edits automatically update the visualization
+- **Wikipedia Node Exploration**: Added ability to explore nodes by fetching Wikipedia articles and incrementally expanding the graph
+- **Graph Merging**: Implemented intelligent graph merging with proper deduplication of nodes and edges
+- **Interactive Node Details**: Click any node to see its relationships and explore further via Wikipedia
 
 ## User Preferences
 

@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { X, GitFork, ArrowRight, ArrowLeft } from "lucide-react";
+import { X, GitFork, ArrowRight, ArrowLeft, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Node } from "@shared/schema";
 
@@ -15,6 +15,7 @@ interface NodeDetailsPopupProps {
   edges: Edge[];
   nodes: Node[];
   onClose: () => void;
+  onExplore?: (node: Node) => void;
   position: { x: number; y: number };
 }
 
@@ -23,6 +24,7 @@ export default function NodeDetailsPopup({
   edges, 
   nodes,
   onClose,
+  onExplore,
   position 
 }: NodeDetailsPopupProps) {
   // Find all edges connected to this node
@@ -50,15 +52,29 @@ export default function NodeDetailsPopup({
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">{node.label}</CardTitle>
-            <Button 
-              size="icon" 
-              variant="ghost" 
-              className="h-6 w-6"
-              onClick={onClose}
-              data-testid="button-close-popup"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              {onExplore && (
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-6 w-6"
+                  onClick={() => onExplore(node)}
+                  data-testid="button-explore-wiki"
+                  title="Explore on Wikipedia"
+                >
+                  <BookOpen className="h-4 w-4" />
+                </Button>
+              )}
+              <Button 
+                size="icon" 
+                variant="ghost" 
+                className="h-6 w-6"
+                onClick={onClose}
+                data-testid="button-close-popup"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <Badge variant="outline" className="w-fit mt-1">
             {node.type}

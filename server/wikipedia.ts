@@ -1,4 +1,4 @@
-// Wikipedia API integration for fetching random articles
+// Wikipedia API integration for fetching random and search articles
 
 interface WikipediaPageResponse {
   parse?: {
@@ -109,6 +109,107 @@ export async function getRandomWikipediaArticle(): Promise<{ title: string; cont
 /**
  * Returns a fallback article if Wikipedia API is unavailable
  */
+/**
+ * Searches for a Wikipedia article by term
+ * @param searchTerm The term to search for
+ * @returns The article title and plain text content
+ */
+export async function searchWikipediaArticle(searchTerm: string): Promise<{ title: string; content: string }> {
+  try {
+    console.log(`Searching Wikipedia for: ${searchTerm}`);
+    
+    // First, search for the article
+    const searchUrl = `https://en.wikipedia.org/w/api.php?` + 
+      new URLSearchParams({
+        action: 'opensearch',
+        search: searchTerm,
+        limit: '1',
+        format: 'json'
+      });
+    
+    const searchResponse = await fetch(searchUrl);
+    
+    if (!searchResponse.ok) {
+      throw new Error(`Failed to search Wikipedia: ${searchResponse.statusText}`);
+    }
+    
+    const searchData = await searchResponse.json();
+    const titles = searchData[1] || [];
+    
+    if (titles.length === 0) {
+      console.log(`No Wikipedia article found for: ${searchTerm}`);
+      // Return a message indicating no article was found
+      return {
+        title: searchTerm,
+        content: `# ${searchTerm}\n\nNo Wikipedia article found for "${searchTerm}". The term might be too specific or not have a dedicated Wikipedia page. Try searching for a more general term or a different spelling.`
+      };
+    }
+    
+    const title = titles[0];
+    console.log(`Found Wikipedia article: ${title}`);
+    
+    // Fetch the article content using the extract API
+    const extractUrl = `https://en.wikipedia.org/w/api.php?` + 
+      new URLSearchParams({
+        action: 'query',
+        format: 'json',
+        prop: 'extracts',
+        exintro: 'false',
+        explaintext: 'true',
+        titles: title,
+      });
+    
+    const contentResponse = await fetch(extractUrl);
+    
+    if (!contentResponse.ok) {
+      throw new Error(`Failed to fetch article content: ${contentResponse.statusText}`);
+    }
+    
+    const contentData = await contentResponse.json();
+    const pages = contentData?.query?.pages;
+    const pageId = Object.keys(pages || {})[0];
+    const extract = pages?.[pageId]?.extract;
+    
+    if (!extract) {
+      return {
+        title: title,
+        content: `# ${title}\n\nArticle found but content could not be extracted. This might be a disambiguation page or a redirect.`
+      };
+    }
+    
+    // Clean and format the text
+    let cleanedContent = extract
+      // Remove excessive whitespace
+      .replace(/\n{3,}/g, '\n\n')
+      // Trim to a reasonable length for extraction
+      .substring(0, 6000); // Slightly shorter for search results
+    
+    // If the article was truncated, add ellipsis
+    if (extract.length > 6000) {
+      cleanedContent += '...';
+    }
+    
+    // Prepend title to content for better context
+    const fullContent = `# ${title}\n\n${cleanedContent}`;
+    
+    console.log(`Successfully fetched Wikipedia article: ${title} (${fullContent.length} chars)`);
+    
+    return {
+      title,
+      content: fullContent
+    };
+    
+  } catch (error) {
+    console.error('Error searching Wikipedia article:', error);
+    
+    // Return an error message
+    return {
+      title: searchTerm,
+      content: `# ${searchTerm}\n\nError fetching Wikipedia article. The Wikipedia API might be temporarily unavailable. Please try again later.`
+    };
+  }
+}
+
 function getFallbackArticle(): string {
   const articles = [
     `# Artificial Intelligence

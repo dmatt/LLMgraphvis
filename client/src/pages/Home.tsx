@@ -187,6 +187,54 @@ export default function Home() {
     },
   });
 
+  // Explore node via Wikipedia and merge into existing graph
+  const exploreNodeMutation = useMutation({
+    mutationFn: async ({ node, currentGraph }: { node: Node; currentGraph: Graph }) => {
+      // First, search Wikipedia for the node's label using fetch for GET
+      const searchResponse = await fetch(`/api/wikipedia/search?term=${encodeURIComponent(node.label)}`);
+      if (!searchResponse.ok) throw new Error('Failed to search Wikipedia');
+      const article = await searchResponse.json();
+      
+      // Then extract and merge the new graph using apiRequest for POST
+      const mergeResponse = await apiRequest('POST', '/api/extract-merge', { 
+        text: article.content,
+        existingGraph: currentGraph 
+      });
+      
+      return mergeResponse.json();
+    },
+    onSuccess: (mergedGraph: Graph) => {
+      // Update the graph with the merged data
+      const yamlStr = yaml.dump(mergedGraph, { indent: 2 });
+      setYamlContent(yamlStr);
+      setIsYamlModified(true);
+      updateVisualization(mergedGraph);
+      
+      // Auto-save if there's a selected file
+      if (selectedFile?.type === 'yaml') {
+        saveGraphMutation.mutate({ filename: selectedFile.name, graph: mergedGraph });
+      }
+      
+      // Invalidate cache to refresh file lists
+      queryClient.invalidateQueries({ queryKey: ['/api/graphs'] });
+      
+      toast({ 
+        title: "Node explored!",
+        description: `Added ${mergedGraph.nodes.length - (graphData?.nodes.length || 0)} new nodes` 
+      });
+      
+      // Close the popup after successful exploration
+      setClickedNode(null);
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Exploration failed", 
+        description: error.message || "Could not fetch Wikipedia article",
+        variant: "destructive" 
+      });
+    }
+  });
+
   const updateVisualization = (graph: Graph) => {
     setGraphData({
       nodes: graph.nodes,
@@ -585,6 +633,26 @@ export default function Home() {
     }
   }, [mousePos]);
 
+  const handleExploreNode = useCallback((node: Node) => {
+    // Build the current graph structure from graphData
+    const currentGraph: Graph = {
+      nodes: graphData?.nodes || [],
+      edges: graphData?.links.map(l => ({
+        source: l.source,
+        target: l.target,
+        label: l.label
+      })) || [],
+      metadata: {
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        title: "Expanded Graph",
+        description: `Graph expanded from ${node.label}`
+      }
+    };
+    
+    exploreNodeMutation.mutate({ node, currentGraph });
+  }, [graphData, exploreNodeMutation]);
+
   return (
     <div className="h-screen flex flex-col">
       <AppHeader
@@ -741,6 +809,7 @@ export default function Home() {
                       }))}
                       nodes={graphData.nodes}
                       onClose={() => setClickedNode(null)}
+                      onExplore={handleExploreNode}
                       position={clickPosition}
                     />
                   )}

@@ -20,6 +20,7 @@ import * as yaml from "js-yaml";
 import { Sparkles, BookOpen } from "lucide-react";
 import Home from "./Home";
 import { useRandomWikipediaArticle } from "@/hooks/useRandomWikipediaArticle";
+import NodeDetailsPopup from "@/components/NodeDetailsPopup";
 
 interface GraphData {
   nodes: Array<Node & { x?: number; y?: number; vx?: number; vy?: number }>;
@@ -40,6 +41,8 @@ export default function HomeMobile() {
   const [hoveredNode, setHoveredNode] = useState<Node | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<any>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [clickedNode, setClickedNode] = useState<Node | null>(null);
+  const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 });
   const [isStreaming, setIsStreaming] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
   const graphRef = useRef<any>();
@@ -183,6 +186,51 @@ export default function HomeMobile() {
       // Set a new filename based on the article title
       const filename = `wikipedia-${data.title.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 50)}.txt`;
       setSelectedFile({ name: filename, type: 'text' });
+    }
+  });
+
+  // Explore node via Wikipedia and merge into existing graph
+  const exploreNodeMutation = useMutation({
+    mutationFn: async ({ node, currentGraph }: { node: Node; currentGraph: Graph }) => {
+      // First, search Wikipedia for the node's label using fetch for GET
+      const searchResponse = await fetch(`/api/wikipedia/search?term=${encodeURIComponent(node.label)}`);
+      if (!searchResponse.ok) throw new Error('Failed to search Wikipedia');
+      const article = await searchResponse.json();
+      
+      // Then extract and merge the new graph using apiRequest for POST
+      const mergeResponse = await apiRequest('POST', '/api/extract-merge', { 
+        text: article.content,
+        existingGraph: currentGraph 
+      });
+      
+      return mergeResponse.json();
+    },
+    onSuccess: (mergedGraph: Graph) => {
+      // Update the graph with the merged data
+      const yamlStr = yaml.dump(mergedGraph, { indent: 2 });
+      setYamlContent(yamlStr);
+      setIsYamlModified(true);
+      updateVisualization(mergedGraph);
+      
+      // Auto-save if there's a selected file
+      if (selectedFile?.type === 'yaml') {
+        saveGraphMutation.mutate({ filename: selectedFile.name, graph: mergedGraph });
+      }
+      
+      toast({ 
+        title: "Node explored!",
+        description: `Added ${mergedGraph.nodes.length - (graphData?.nodes.length || 0)} new nodes` 
+      });
+      
+      // Close the popup after successful exploration
+      setClickedNode(null);
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Exploration failed", 
+        description: error.message || "Could not fetch Wikipedia article",
+        variant: "destructive" 
+      });
     }
   });
 
@@ -550,6 +598,36 @@ export default function HomeMobile() {
     setMousePos({ x: e.clientX, y: e.clientY });
   }, []);
 
+  const handleNodeClick = useCallback((node: Node, event?: MouseEvent) => {
+    setClickedNode(node);
+    // Use event coordinates if available, otherwise use current mouse position
+    if (event) {
+      setClickPosition({ x: event.clientX, y: event.clientY });
+    } else {
+      setClickPosition(mousePos);
+    }
+  }, [mousePos]);
+
+  const handleExploreNode = useCallback((node: Node) => {
+    // Build the current graph structure from graphData
+    const currentGraph: Graph = {
+      nodes: graphData?.nodes || [],
+      edges: graphData?.links.map(l => ({
+        source: l.source,
+        target: l.target,
+        label: l.label
+      })) || [],
+      metadata: {
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        title: "Expanded Graph",
+        description: `Graph expanded from ${node.label}`
+      }
+    };
+    
+    exploreNodeMutation.mutate({ node, currentGraph });
+  }, [graphData, exploreNodeMutation]);
+
   // After all hooks, check if we should render desktop version
   if (!isTablet) {
     return <Home />;
@@ -672,6 +750,7 @@ export default function HomeMobile() {
                 <>
                   <GraphCanvas
                     data={graphData}
+                    onNodeClick={handleNodeClick}
                     onNodeHover={setHoveredNode}
                     onEdgeHover={setHoveredEdge}
                   />
@@ -688,6 +767,21 @@ export default function HomeMobile() {
                     edge={hoveredEdge}
                     position={mousePos}
                   />
+                  {/* Node details popup with Wiki button */}
+                  {clickedNode && (
+                    <NodeDetailsPopup
+                      node={clickedNode}
+                      edges={graphData.links.map(l => ({
+                        source: l.source,
+                        target: l.target,
+                        label: l.label
+                      }))}
+                      nodes={graphData.nodes}
+                      onClose={() => setClickedNode(null)}
+                      onExplore={handleExploreNode}
+                      position={clickPosition}
+                    />
+                  )}
                 </>
               ) : (
                 <EmptyState />
