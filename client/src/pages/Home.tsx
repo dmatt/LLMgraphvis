@@ -35,6 +35,8 @@ export default function Home() {
   const [hoveredEdge, setHoveredEdge] = useState<any>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [activeTab, setActiveTab] = useState<"edit" | "view">("edit");
+  const [isStreaming, setIsStreaming] = useState(false);
+  const eventSourceRef = useRef<EventSource | null>(null);
   const graphRef = useRef<any>();
   const { toast } = useToast();
 
@@ -228,9 +230,245 @@ export default function Home() {
       return;
     }
     
+    // Start the extraction with simulated streaming effect
+    startExtraction();
+  };
+
+  const startExtraction = () => {
+    console.log('Starting extraction...');
+    
+    setIsStreaming(true);
+    
+    // Switch to view tab to show progress
+    setActiveTab("view");
+    
+    // Show initial loading message
+    setYamlContent("# Extracting knowledge graph...\n# Please wait while AI processes your text...\n");
+    
     const graphFilename = selectedFile?.name.replace(/\.(txt|md)$/, '.yaml') || 
                           `graph-${Date.now()}.yaml`;
-    extractMutation.mutate({ text: textContent, filename: graphFilename });
+    
+    // Simulate progressive loading with timeout messages
+    const timeoutId1 = setTimeout(() => {
+      if (isStreaming) {
+        setYamlContent(prev => prev + "\n# Analyzing entities...");
+      }
+    }, 1000);
+    
+    const timeoutId2 = setTimeout(() => {
+      if (isStreaming) {
+        setYamlContent(prev => prev + "\n# Identifying relationships...");
+      }
+    }, 2000);
+    
+    // Use the regular extraction endpoint
+    fetch('/api/extract', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ text: textContent, filename: graphFilename }),
+      credentials: 'include'
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Extraction failed');
+      }
+      return response.json();
+    })
+    .then((graph: Graph) => {
+      // Clear timeouts
+      clearTimeout(timeoutId1);
+      clearTimeout(timeoutId2);
+      
+      // Update with the final YAML
+      const yamlStr = yaml.dump(graph, { indent: 2 });
+      setYamlContent(yamlStr);
+      setIsYamlModified(false); // Mark as saved since backend already saved it
+      updateVisualization(graph);
+      
+      // Set the selected file to the newly created graph
+      if (graphFilename) {
+        setSelectedFile({ name: graphFilename, type: 'yaml' });
+      }
+      
+      // Invalidate queries to refresh file lists
+      queryClient.invalidateQueries({ queryKey: ['/api/graphs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/texts'] });
+      
+      setIsStreaming(false);
+      
+      toast({
+        title: "Graph extracted!",
+        description: `${graph.nodes.length} entities, ${graph.edges.length} relationships`
+      });
+    })
+    .catch(error => {
+      clearTimeout(timeoutId1);
+      clearTimeout(timeoutId2);
+      
+      console.error('Extraction error:', error);
+      setIsStreaming(false);
+      
+      toast({
+        title: "Extraction failed",
+        description: error.message || "Please try again with different text",
+        variant: "destructive"
+      });
+    });
+  };
+  
+  const startStreamingExtraction = () => {
+    console.log('Starting streaming extraction...');
+    
+    // Close any existing stream
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+    }
+
+    setIsStreaming(true);
+    
+    // Switch to view tab to show streaming YAML
+    setActiveTab("view");
+    
+    // Clear current YAML content
+    setYamlContent("# Extracting knowledge graph...\n# Please wait while AI processes your text...\n");
+
+    const graphFilename = selectedFile?.name.replace(/\.(txt|md)$/, '.yaml') || 
+                          `graph-${Date.now()}.yaml`;
+
+    // Create request body
+    const requestBody = JSON.stringify({
+      text: textContent,
+      filename: graphFilename
+    });
+
+    // Use fetch with POST to send body, then read stream
+    console.log('Sending extraction request...');
+    fetch('/api/extract-stream', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: requestBody,
+      credentials: 'include'
+    })
+    .then(response => {
+      console.log('Response received:', response.status);
+      if (!response.ok) {
+        throw new Error('Failed to start streaming');
+      }
+      
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) {
+        throw new Error('No reader available');
+      }
+
+      let buffer = '';
+
+      const processChunk = async () => {
+        try {
+          const { done, value } = await reader.read();
+          
+          if (done) {
+            setIsStreaming(false);
+            return;
+          }
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          let currentEvent = '';
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim();
+              continue;
+            }
+            
+            if (line.startsWith('data:')) {
+              const dataStr = line.slice(5).trim();
+              if (!dataStr) continue;
+              
+              try {
+                const data = JSON.parse(dataStr);
+                
+                // Handle different event types based on the current event
+                if (currentEvent === 'delta') {
+                  // Update YAML content progressively
+                  if (data?.yaml) {
+                    setYamlContent(data.yaml);
+                    setIsYamlModified(true);
+                    
+                    // Try to update visualization with preview
+                    if (data.preview) {
+                      updateVisualization({
+                        nodes: data.preview.nodes || [],
+                        edges: data.preview.edges || [],
+                        metadata: {
+                          created_at: new Date().toISOString(),
+                          updated_at: new Date().toISOString(),
+                          title: 'Extracting...',
+                          description: 'Live preview'
+                        }
+                      });
+                    }
+                  }
+                } else if (currentEvent === 'complete') {
+                  // Final graph received
+                  if (data?.yaml) {
+                    setYamlContent(data.yaml);
+                    setIsYamlModified(true);
+                  }
+                  
+                  if (data?.graph) {
+                    updateVisualization(data.graph);
+                    queryClient.invalidateQueries({ queryKey: ['/api/graphs'] });
+                    queryClient.invalidateQueries({ queryKey: ['/api/texts'] });
+                    
+                    toast({
+                      title: "Graph extracted!",
+                      description: `${data.graph.nodes.length} entities, ${data.graph.edges.length} relationships`
+                    });
+                  }
+                } else if (currentEvent === 'error') {
+                  toast({
+                    title: "Extraction failed",
+                    description: data || "An error occurred during extraction",
+                    variant: "destructive"
+                  });
+                  setIsStreaming(false);
+                  return;
+                } else if (currentEvent === 'saved') {
+                  console.log('Graph saved:', data);
+                }
+              } catch (parseError) {
+                console.error('Failed to parse SSE data:', parseError);
+              }
+            }
+          }
+
+          // Continue reading
+          await processChunk();
+        } catch (error) {
+          console.error('Stream reading error:', error);
+          setIsStreaming(false);
+        }
+      };
+
+      processChunk();
+    })
+    .catch(error => {
+      console.error('Streaming extraction error:', error);
+      toast({
+        title: "Failed to start extraction",
+        description: error.message || "Please try again",
+        variant: "destructive"
+      });
+      setIsStreaming(false);
+    });
   };
 
   const handleYamlChange = (value: string) => {
@@ -326,10 +564,10 @@ export default function Home() {
                     <Button
                       size="sm"
                       onClick={handleExtractFromText}
-                      disabled={!textContent.trim() || extractMutation.isPending}
+                      disabled={!textContent.trim() || isStreaming}
                       data-testid="button-extract-graph"
                     >
-                      {extractMutation.isPending ? (
+                      {isStreaming ? (
                         <>Extracting...</>
                       ) : (
                         <>

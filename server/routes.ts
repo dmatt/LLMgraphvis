@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { extractGraphFromText } from "./openai";
+import { extractGraphFromText, extractGraphFromTextStream } from "./openai";
 import { extractGraphRequestSchema, type Graph } from "@shared/schema";
 import { z } from "zod";
 
@@ -118,6 +118,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("Extraction error:", error);
         res.status(500).json({ error: "Failed to extract knowledge graph. The text might be too complex. Try with simpler text." });
       }
+    }
+  });
+
+  // Streaming extraction endpoint using SSE
+  app.post("/api/extract-stream", async (req, res) => {
+    console.log("POST /api/extract-stream received");
+    
+    try {
+      const validatedData = extractGraphRequestSchema.parse(req.body);
+      console.log(`Starting streaming extraction for ${validatedData.text.length} characters`);
+      
+      // Set SSE headers
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      
+      // Create abort controller for handling client disconnect
+      const controller = new AbortController();
+      
+      // Handle client disconnect
+      req.on('close', () => {
+        console.log('Client disconnected from SSE stream');
+        controller.abort();
+      });
+      
+      // Stream extraction results
+      const stream = extractGraphFromTextStream(validatedData.text, controller.signal);
+      
+      let finalGraph: Graph | null = null;
+      
+      for await (const message of stream) {
+        // Send SSE message
+        const sseData = `event: ${message.type}\ndata: ${JSON.stringify(message.data || message.message)}\n\n`;
+        res.write(sseData);
+        
+        // Track final graph for saving
+        if (message.type === 'complete' && message.data?.graph) {
+          finalGraph = message.data.graph;
+        }
+      }
+      
+      // Save the graph if filename is provided and we have a complete graph
+      if (validatedData.filename && finalGraph) {
+        try {
+          await storage.saveGraphFile(validatedData.filename, finalGraph);
+          
+          // Also save the input text
+          const textFilename = validatedData.filename.replace('.yaml', '.txt');
+          await storage.saveTextFile(textFilename, validatedData.text);
+          
+          // Send save confirmation
+          res.write(`event: saved\ndata: ${JSON.stringify({ filename: validatedData.filename })}\n\n`);
+        } catch (saveError) {
+          console.error("Failed to save extraction results:", saveError);
+        }
+      }
+      
+      // Send final close event
+      res.write('event: close\ndata: "Stream complete"\n\n');
+      res.end();
+      
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
+        res.write(`event: error\ndata: ${JSON.stringify({ error: error.errors })}\n\n`);
+      } else {
+        console.error("Extraction error:", error);
+        res.write(`event: error\ndata: ${JSON.stringify({ error: "Failed to start extraction" })}\n\n`);
+      }
+      res.end();
     }
   });
 

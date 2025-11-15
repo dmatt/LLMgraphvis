@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import type { Graph } from "@shared/schema";
+import * as yaml from "js-yaml";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
 const openai = new OpenAI({
@@ -49,6 +50,220 @@ Output format:
     {"source": "node_1", "target": "node_2", "label": "relationship"}
   ]
 }`;
+
+const STREAMING_PROMPT = `You are a knowledge graph extraction expert. Extract entities and relationships from text.
+
+Output ONLY valid JSON with this exact structure:
+{"nodes":[{"id":"node_1","label":"Name","type":"type"}],"edges":[{"source":"node_1","target":"node_2","label":"relationship"}]}
+
+Types: person, organization, location, concept, event, technology, other
+Extract 3-20 nodes and relevant edges. Be concise.`;
+
+// SSE Message types for streaming
+export interface SSEMessage {
+  type: 'delta' | 'complete' | 'error' | 'progress';
+  data?: any;
+  message?: string;
+}
+
+// Streaming extraction function with proper SSE events
+export async function* extractGraphFromTextStream(
+  text: string,
+  signal?: AbortSignal
+): AsyncGenerator<SSEMessage, void, unknown> {
+  console.log(`Starting streaming extraction for text of length ${text.length}`);
+  
+  try {
+    // Stream without structured output format (incompatible with streaming in some cases)
+    const stream = await openai.chat.completions.create({
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      model: "gpt-5",
+      messages: [
+        { role: "system", content: STREAMING_PROMPT },
+        { role: "user", content: `Extract knowledge graph from: ${text.slice(0, 4000)}` }
+      ],
+      max_completion_tokens: 2048,
+      stream: true // Enable streaming
+    });
+    
+    let accumulatedContent = "";
+    let lastValidPartial: any = null;
+    
+    // Yield initial progress
+    yield { type: 'progress', message: 'Starting extraction...' };
+    
+    for await (const chunk of stream) {
+      // Check if aborted
+      if (signal?.aborted) {
+        console.log('Stream aborted by signal');
+        yield { type: 'error', message: 'Request aborted' };
+        return;
+      }
+      
+      const content = chunk.choices[0]?.delta?.content || "";
+      if (content) {
+        accumulatedContent += content;
+        
+        // Try to parse partial JSON and create a preview
+        const preview = tryParsePartialGraph(accumulatedContent);
+        if (preview) {
+          lastValidPartial = preview;
+          // Convert to YAML for display
+          const partialYaml = yaml.dump(preview, { indent: 2 });
+          yield { 
+            type: 'delta', 
+            data: {
+              yaml: partialYaml,
+              accumulated: accumulatedContent.length,
+              preview: preview
+            }
+          };
+        }
+      }
+    }
+    
+    // Try to parse the complete JSON
+    try {
+      const extractedData = JSON.parse(accumulatedContent);
+      
+      // Add metadata
+      const now = new Date().toISOString();
+      const graph: Graph = {
+        nodes: extractedData.nodes || [],
+        edges: extractedData.edges || [],
+        metadata: {
+          created_at: now,
+          updated_at: now,
+          title: `Graph from ${text.slice(0, 50)}...`,
+          description: `Extracted from ${text.length} characters of text`
+        }
+      };
+      
+      const finalYaml = yaml.dump(graph, { indent: 2 });
+      yield { 
+        type: 'complete', 
+        data: {
+          graph: graph,
+          yaml: finalYaml
+        }
+      };
+      
+      console.log(`Streaming extraction complete: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+    } catch (parseError) {
+      console.error("Failed to parse final JSON:", parseError);
+      
+      // If we have a partial result, use it
+      if (lastValidPartial) {
+        const now = new Date().toISOString();
+        const partialGraph: Graph = {
+          nodes: lastValidPartial.nodes || [],
+          edges: lastValidPartial.edges || [],
+          metadata: {
+            created_at: now,
+            updated_at: now,
+            title: 'Partial extraction',
+            description: 'Incomplete extraction (partial data)'
+          }
+        };
+        
+        const finalYaml = yaml.dump(partialGraph, { indent: 2 });
+        yield { 
+          type: 'complete', 
+          data: {
+            graph: partialGraph,
+            yaml: finalYaml
+          }
+        };
+      } else {
+        yield { type: 'error', message: 'Failed to parse extraction result' };
+      }
+    }
+    
+  } catch (error: any) {
+    console.error("Error in streaming extraction:", error);
+    console.error("Error stack:", error.stack);
+    yield { type: 'error', message: error.message || 'Extraction failed' };
+    
+    // Try fallback extraction
+    try {
+      const fallbackGraph = createSimpleExtraction(text);
+      const fallbackYaml = yaml.dump(fallbackGraph, { indent: 2 });
+      yield {
+        type: 'complete',
+        data: {
+          graph: fallbackGraph,
+          yaml: fallbackYaml,
+          fallback: true
+        }
+      };
+    } catch (fallbackError) {
+      console.error("Fallback extraction also failed:", fallbackError);
+    }
+  }
+}
+
+// Helper function to try parsing partial JSON for preview
+function tryParsePartialGraph(jsonStr: string): any | null {
+  try {
+    // First try direct parsing
+    return JSON.parse(jsonStr);
+  } catch {
+    // Try to extract partial nodes and edges arrays
+    const nodeMatch = jsonStr.match(/"nodes"\s*:\s*\[([^\]]*(?:\][^\]]*)?)\]/);
+    const edgeMatch = jsonStr.match(/"edges"\s*:\s*\[([^\]]*(?:\][^\]]*)?)\]/);
+    
+    if (nodeMatch || edgeMatch) {
+      const partialObj: any = {};
+      
+      if (nodeMatch) {
+        try {
+          partialObj.nodes = JSON.parse(`[${nodeMatch[1]}]`);
+        } catch {
+          // Try to extract individual nodes
+          const nodePattern = /\{\s*"id"\s*:\s*"[^"]+"\s*,\s*"label"\s*:\s*"[^"]+"\s*,\s*"type"\s*:\s*"[^"]+"\s*\}/g;
+          const nodes = jsonStr.match(nodePattern);
+          if (nodes) {
+            partialObj.nodes = nodes.map(n => {
+              try {
+                return JSON.parse(n);
+              } catch {
+                return null;
+              }
+            }).filter(Boolean);
+          }
+        }
+      }
+      
+      if (edgeMatch) {
+        try {
+          partialObj.edges = JSON.parse(`[${edgeMatch[1]}]`);
+        } catch {
+          // Try to extract individual edges
+          const edgePattern = /\{\s*"source"\s*:\s*"[^"]+"\s*,\s*"target"\s*:\s*"[^"]+"\s*,\s*"label"\s*:\s*"[^"]+"\s*\}/g;
+          const edges = jsonStr.match(edgePattern);
+          if (edges) {
+            partialObj.edges = edges.map(e => {
+              try {
+                return JSON.parse(e);
+              } catch {
+                return null;
+              }
+            }).filter(Boolean);
+          }
+        }
+      }
+      
+      if (partialObj.nodes?.length || partialObj.edges?.length) {
+        return {
+          nodes: partialObj.nodes || [],
+          edges: partialObj.edges || []
+        };
+      }
+    }
+    
+    return null;
+  }
+}
 
 export async function extractGraphFromText(text: string): Promise<Graph> {
   console.log(`Starting extraction for text of length ${text.length}`);
