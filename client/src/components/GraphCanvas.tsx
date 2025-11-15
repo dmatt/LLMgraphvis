@@ -87,7 +87,6 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
         width={dimensions.width}
         height={dimensions.height}
         backgroundColor="transparent"
-        nodeLabel="label"
         nodeColor={(node: any) => nodeColors[node.type] || nodeColors.other}
         nodeRelSize={6}
         nodeVal={(node: any) => {

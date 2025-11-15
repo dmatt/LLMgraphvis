@@ -1,0 +1,60 @@
+nodes:
+  - id: node_1
+    label: Machine Learning
+    type: concept
+  - id: node_2
+    label: Neural Networks
+    type: concept
+  - id: node_3
+    label: Deep Learning
+    type: concept
+  - id: node_4
+    label: Artificial Intelligence
+    type: concept
+  - id: node_5
+    label: OpenAI
+    type: organization
+  - id: node_6
+    label: Google
+    type: organization
+  - id: node_7
+    label: AI Revolution
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: includes
+  - source: node_1
+    target: node_3
+    label: includes
+  - source: node_3
+    target: node_4
+    label: advances
+  - source: node_2
+    target: node_4
+    label: advances
+  - source: node_5
+    target: node_7
+    label: leads
+  - source: node_6
+    target: node_7
+    label: leads
+  - source: node_7
+    target: node_4
+    label: focuses on
+metadata:
+  created_at: '2025-11-15T01:17:18.994Z'
+  updated_at: '2025-11-15T01:17:18.994Z'
+  title: Graph from Machine learning algorithms like neural networks a...
+  description: Extracted from 175 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

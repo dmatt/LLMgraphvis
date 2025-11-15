@@ -9,6 +9,7 @@ import GraphCanvas from "@/components/GraphCanvas";
 import GraphControls from "@/components/GraphControls";
 import GraphLegend from "@/components/GraphLegend";
 import GraphTooltip from "@/components/GraphTooltip";
+import NodeDetailsPopup from "@/components/NodeDetailsPopup";
 import EmptyState from "@/components/EmptyState";
 import LoadingState from "@/components/LoadingState";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,8 @@ export default function Home() {
   const [hoveredNode, setHoveredNode] = useState<Node | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<any>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [clickedNode, setClickedNode] = useState<Node | null>(null);
+  const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 });
   const [activeTab, setActiveTab] = useState<"edit" | "view">("edit");
   const [isStreaming, setIsStreaming] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
@@ -246,11 +249,6 @@ export default function Home() {
     // Show initial loading message
     setYamlContent("# Extracting knowledge graph...\n# Please wait while AI processes your text...\n");
     
-    const graphFilename = selectedFile?.name.replace(/\.(txt|md)$/, '.yaml') || 
-                          `graph-${Date.now()}.yaml`;
-    
-    console.log('Graph filename:', graphFilename);
-    
     // Simulate progressive loading with timeout messages
     const timeoutId1 = setTimeout(() => {
       if (isStreaming) {
@@ -264,13 +262,13 @@ export default function Home() {
       }
     }, 2000);
     
-    // Use the regular extraction endpoint
+    // Use the regular extraction endpoint - server will generate smart filename
     fetch('/api/extract', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text: textContent, filename: graphFilename }),
+      body: JSON.stringify({ text: textContent }),
       credentials: 'include'
     })
     .then(response => {
@@ -284,8 +282,20 @@ export default function Home() {
       }
       return response.json();
     })
-    .then((graph: Graph) => {
-      console.log('Received graph:', graph);
+    .then((response: any) => {
+      console.log('Received response:', response);
+      
+      // Extract filename from response
+      const smartFilename = response.filename;
+      
+      // Remove filename from graph data
+      const graph: Graph = {
+        nodes: response.nodes,
+        edges: response.edges,
+        metadata: response.metadata
+      };
+      
+      console.log('Smart filename:', smartFilename);
       console.log('Nodes count:', graph.nodes?.length);
       console.log('Edges count:', graph.edges?.length);
       
@@ -301,10 +311,10 @@ export default function Home() {
       setIsYamlModified(false); // Mark as saved since backend already saved it
       updateVisualization(graph);
       
-      // Set the selected file to the newly created graph
-      if (graphFilename) {
-        console.log('Setting selected file:', graphFilename);
-        setSelectedFile({ name: graphFilename, type: 'yaml' });
+      // Set the selected file to the smart filename from server
+      if (smartFilename) {
+        console.log('Setting selected file:', smartFilename);
+        setSelectedFile({ name: smartFilename, type: 'yaml' });
       }
       
       // Invalidate queries to refresh file lists
@@ -542,6 +552,16 @@ export default function Home() {
     setMousePos({ x: e.clientX, y: e.clientY });
   }, []);
 
+  const handleNodeClick = useCallback((node: Node, event?: MouseEvent) => {
+    setClickedNode(node);
+    // Use event coordinates if available, otherwise use current mouse position
+    if (event) {
+      setClickPosition({ x: event.clientX, y: event.clientY });
+    } else {
+      setClickPosition(mousePos);
+    }
+  }, [mousePos]);
+
   return (
     <div className="h-screen flex flex-col">
       <AppHeader
@@ -653,6 +673,7 @@ export default function Home() {
                 <>
                   <GraphCanvas
                     data={graphData}
+                    onNodeClick={handleNodeClick}
                     onNodeHover={handleNodeHover}
                     onEdgeHover={handleEdgeHover}
                   />
@@ -662,11 +683,20 @@ export default function Home() {
                     onResetView={handleResetView}
                   />
                   <GraphLegend />
-                  <GraphTooltip
-                    node={hoveredNode}
-                    edge={hoveredEdge}
-                    position={mousePos}
-                  />
+                  {/* Show node details popup when a node is clicked */}
+                  {clickedNode && (
+                    <NodeDetailsPopup
+                      node={clickedNode}
+                      edges={graphData.links.map(l => ({
+                        source: l.source,
+                        target: l.target,
+                        label: l.label
+                      }))}
+                      nodes={graphData.nodes}
+                      onClose={() => setClickedNode(null)}
+                      position={clickPosition}
+                    />
+                  )}
                 </>
               ) : (
                 <EmptyState />

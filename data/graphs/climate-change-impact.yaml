@@ -1,0 +1,36 @@
+nodes:
+  - id: node_1
+    label: Climate Change
+    type: concept
+  - id: node_2
+    label: Global Warming
+    type: concept
+  - id: node_3
+    label: World
+    type: location
+  - id: node_4
+    label: Problems
+    type: concept
+edges:
+  - source: node_1
+    target: node_3
+    label: affects
+  - source: node_2
+    target: node_4
+    label: causes
+metadata:
+  created_at: '2025-11-15T01:14:46.299Z'
+  updated_at: '2025-11-15T01:14:46.299Z'
+  title: Graph from Climate change affects the world. Global warming c...
+  description: Extracted from 65 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

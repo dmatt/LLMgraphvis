@@ -97,19 +97,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const extractPromise = extractGraphFromText(validatedData.text);
       
-      const graph = await Promise.race([extractPromise, timeoutPromise]) as Graph;
+      const extractedGraph = await Promise.race([extractPromise, timeoutPromise]) as any;
       
-      // Optionally save the graph if filename is provided
-      if (validatedData.filename) {
-        await storage.saveGraphFile(validatedData.filename, graph);
-        
-        // Also save the input text
-        const textFilename = validatedData.filename.replace('.yaml', '.txt');
-        await storage.saveTextFile(textFilename, validatedData.text);
-      }
+      // Use the suggested filename from LLM or fallback to provided one
+      const filename = extractedGraph.suggestedFilename 
+        ? `${extractedGraph.suggestedFilename}.yaml`
+        : validatedData.filename 
+        ? validatedData.filename 
+        : `graph-${Date.now()}.yaml`;
       
-      console.log("Sending response with graph");
-      res.json(graph);
+      // Remove the suggestedFilename from the graph before saving
+      const graph = {
+        nodes: extractedGraph.nodes,
+        edges: extractedGraph.edges,
+        metadata: extractedGraph.metadata
+      };
+      
+      // Save the graph with the smart filename
+      await storage.saveGraphFile(filename, graph);
+      
+      // Also save the input text with matching name
+      const textFilename = filename.replace('.yaml', '.txt');
+      await storage.saveTextFile(textFilename, validatedData.text);
+      
+      console.log("Sending response with graph and filename");
+      res.json({
+        ...graph,
+        filename: filename
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         console.error("Validation error:", error.errors);

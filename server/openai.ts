@@ -26,6 +26,7 @@ For technical/instructional text, focus on:
 - Goals and objectives stated
 
 Return a JSON object with:
+- filename: A short, memorable filename (2-4 words, lowercase, hyphenated) that captures the MAIN TOPIC or KEY CONCEPTS from the text. NEVER use generic names like "empty-document", "knowledge-graph", or "document". The filename MUST reflect the actual content (e.g., "quantum-computing", "climate-change", "machine-learning")
 - nodes: Array of entities (minimum 3, maximum 20)
 - edges: Array of relationships between entities
 
@@ -43,6 +44,7 @@ Always return at least 3 nodes and 2 edges. If the text is abstract, extract con
 
 Output format:
 {
+  "filename": "topic-keywords",
   "nodes": [
     {"id": "node_1", "label": "Entity Name", "type": "entity_type"}
   ],
@@ -265,7 +267,33 @@ function tryParsePartialGraph(jsonStr: string): any | null {
   }
 }
 
-export async function extractGraphFromText(text: string): Promise<Graph> {
+// Helper function to sanitize filename
+function sanitizeFilename(filename: string): string {
+  // Remove special characters, keep only alphanumeric and hyphens
+  let sanitized = filename.toLowerCase()
+    .replace(/[^a-z0-9-\s]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+  
+  // Limit length and ensure it's not empty
+  if (!sanitized) {
+    sanitized = 'knowledge-graph';
+  }
+  
+  // Limit to 50 characters
+  if (sanitized.length > 50) {
+    sanitized = sanitized.slice(0, 50).replace(/-$/, '');
+  }
+  
+  return sanitized;
+}
+
+export interface ExtractedGraph extends Graph {
+  suggestedFilename?: string;
+}
+
+export async function extractGraphFromText(text: string): Promise<ExtractedGraph> {
   console.log(`Starting extraction for text of length ${text.length}`);
   
   try {
@@ -299,11 +327,22 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
       return createSimpleExtraction(text);
     }
     
+    // Extract and sanitize the suggested filename
+    const rawFilename = extractedData.filename;
+    console.log(`Raw filename from OpenAI: "${rawFilename}"`);
+    
+    const suggestedFilename = rawFilename ? 
+      sanitizeFilename(rawFilename) : 
+      'knowledge-graph';
+    
+    console.log(`Sanitized filename: "${suggestedFilename}"`);
+    
     // Add metadata with Obsidian-style theme
     const now = new Date().toISOString();
-    const graph: Graph = {
+    const graph: ExtractedGraph = {
       nodes: extractedData.nodes || [],
       edges: extractedData.edges || [],
+      suggestedFilename,
       metadata: {
         created_at: now,
         updated_at: now,
@@ -328,6 +367,7 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
     };
 
     console.log(`Extraction complete: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+    console.log(`Suggested filename: ${suggestedFilename}`);
     
     // If we got an empty response, use fallback
     if (graph.nodes.length === 0 && graph.edges.length === 0) {
@@ -350,7 +390,7 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
 }
 
 // Fallback simple extraction for when API fails
-function createSimpleExtraction(text: string): Graph {
+function createSimpleExtraction(text: string): ExtractedGraph {
   const now = new Date().toISOString();
   
   // Simple extraction - find key terms and create a basic graph
@@ -367,6 +407,9 @@ function createSimpleExtraction(text: string): Graph {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
     .map(([word]) => word);
+  
+  // Generate a simple filename from the most common words
+  const suggestedFilename = importantWords.slice(0, 3).join('-') || 'knowledge-graph';
   
   const nodes = importantWords.slice(0, 8).map((word, i) => ({
     id: `node_${i + 1}`,
@@ -386,20 +429,21 @@ function createSimpleExtraction(text: string): Graph {
   return {
     nodes,
     edges,
+    suggestedFilename: sanitizeFilename(suggestedFilename),
     metadata: {
       created_at: now,
       updated_at: now,
       title: 'Simplified extraction',
       description: 'Generated using fallback method',
       theme: {
-        background: '#0f0f0f',
+        background: '#0d0d0d',
         node: {
-          defaultColor: '#7c3aed',
-          glowColor: '#a78bfa'
+          defaultColor: '#9ca3af',
+          glowColor: ''
         },
         link: {
-          color: '#94a3ff',
-          opacity: 0.3
+          color: '#9ca3af',
+          opacity: 0.2
         }
       },
       layout: {

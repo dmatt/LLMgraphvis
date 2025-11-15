@@ -1,0 +1,36 @@
+nodes:
+  - id: node_1
+    label: User
+    type: person
+  - id: node_2
+    label: Document
+    type: concept
+  - id: node_3
+    label: Text Entry
+    type: event
+edges:
+  - source: node_1
+    target: node_2
+    label: is creating
+  - source: node_1
+    target: node_3
+    label: performs
+metadata:
+  created_at: '2025-11-15T01:12:29.831Z'
+  updated_at: '2025-11-15T01:12:29.831Z'
+  title: |-
+    Graph from # New Document
+
+    Enter your text here......
+  description: Extracted from 39 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3
