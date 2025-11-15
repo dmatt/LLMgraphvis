@@ -310,14 +310,14 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
         title: `Graph from ${text.slice(0, 50)}...`,
         description: `Extracted from ${text.length} characters of text`,
         theme: {
-          background: '#0f0f0f',
+          background: '#0d0d0d',
           node: {
-            defaultColor: '#7c3aed',
-            glowColor: '#a78bfa'
+            defaultColor: '#9ca3af',
+            glowColor: ''
           },
           link: {
-            color: '#94a3ff',
-            opacity: 0.3
+            color: '#9ca3af',
+            opacity: 0.2
           }
         },
         layout: {

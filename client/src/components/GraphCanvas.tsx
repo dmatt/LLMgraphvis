@@ -14,26 +14,15 @@ interface GraphCanvasProps {
   onEdgeHover?: (edge: { source: string; target: string; label: string } | null) => void;
 }
 
-// Obsidian-inspired purple color palette
+// Obsidian-style grey color palette
 const nodeColors: Record<string, string> = {
-  person: '#9333ea',      // Vibrant purple
-  organization: '#7c3aed', // Deep purple
-  location: '#a855f7',     // Light purple
-  concept: '#8b5cf6',      // Medium purple
-  event: '#a78bfa',        // Soft purple
-  technology: '#6366f1',   // Purple-blue
-  other: '#9ca3af',        // Gray-purple
-};
-
-// Glow colors for each node type
-const glowColors: Record<string, string> = {
-  person: '#c084fc',
-  organization: '#a78bfa',
-  location: '#d8b4fe',
-  concept: '#c4b5fd',
-  event: '#ddd6fe',
-  technology: '#a5b4fc',
-  other: '#cbd5e1',
+  person: '#9ca3af',      // Light grey
+  organization: '#94a3b8', // Blue-grey
+  location: '#a8a29e',     // Warm grey
+  concept: '#9ca3af',      // Light grey
+  event: '#94a3b8',        // Blue-grey
+  technology: '#a8a29e',   // Warm grey
+  other: '#6b7280',        // Medium grey
 };
 
 export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHover }: GraphCanvasProps) {
@@ -89,7 +78,7 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
     <div 
       ref={containerRef} 
       className="w-full h-full touch-none"
-      style={{ background: 'linear-gradient(to bottom right, #0f0f0f, #1a1a2e, #0f0f0f)' }}
+      style={{ background: '#0d0d0d' }}
       data-testid="graph-canvas"
     >
       <ForceGraph2D
@@ -114,60 +103,28 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
           }
           
           const label = node.label;
-          const fontSize = 10 / globalScale;
+          const fontSize = 11 / globalScale;
           
           // Calculate node size based on connections
           const connections = data.links.filter(
             (l) => l.source === node.id || l.target === node.id
           ).length;
-          const nodeSize = Math.max(5, Math.min(15, 6 + connections * 1.5));
+          const nodeSize = Math.max(4, Math.min(12, 5 + connections * 1.2));
           
           const nodeColor = nodeColors[node.type] || nodeColors.other;
-          const glowColor = glowColors[node.type] || glowColors.other;
           
-          // Save context for glow effects
-          ctx.save();
-          
-          // Draw outer glow layers (multiple halos for soft effect)
-          for (let i = 4; i > 0; i--) {
-            ctx.beginPath();
-            ctx.arc(node.x, node.y, nodeSize + i * 8, 0, 2 * Math.PI);
-            const alpha = 0.08 / i;
-            ctx.fillStyle = `${glowColor}${Math.floor(255 * alpha).toString(16).padStart(2, '0')}`;
-            ctx.fill();
-          }
-          
-          // Add shadow blur for additional glow
-          ctx.shadowBlur = 25;
-          ctx.shadowColor = glowColor;
-          
-          // Draw main node with gradient
-          const gradient = ctx.createRadialGradient(
-            node.x - nodeSize * 0.3,
-            node.y - nodeSize * 0.3,
-            0,
-            node.x,
-            node.y,
-            nodeSize
-          );
-          gradient.addColorStop(0, `${nodeColor}ff`);
-          gradient.addColorStop(1, nodeColor);
-          
+          // Draw simple circle node - no glow, no gradients
           ctx.beginPath();
           ctx.arc(node.x, node.y, nodeSize, 0, 2 * Math.PI);
-          ctx.fillStyle = gradient;
+          ctx.fillStyle = nodeColor;
           ctx.fill();
           
-          // Inner highlight for depth
-          ctx.beginPath();
-          ctx.arc(node.x - nodeSize * 0.3, node.y - nodeSize * 0.3, nodeSize * 0.5, 0, 2 * Math.PI);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-          ctx.fill();
+          // Subtle border for definition
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.lineWidth = 1 / globalScale;
+          ctx.stroke();
           
-          // Reset shadow for text
-          ctx.restore();
-          
-          // Draw label with subtle background
+          // Draw label
           ctx.font = `${fontSize}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
@@ -184,16 +141,14 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
             displayText = truncated + '...';
           }
           
-          // Text with subtle shadow for readability
-          const textY = node.y + nodeSize + 8 / globalScale;
-          ctx.shadowBlur = 3;
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-          ctx.fillStyle = '#e0e0e0';
+          // Simple text label
+          const textY = node.y + nodeSize + 6 / globalScale;
+          ctx.fillStyle = '#9ca3af';
           ctx.fillText(displayText, node.x, textY);
         }}
         linkLabel="label"
-        linkColor={() => 'rgba(148, 163, 255, 0.25)'}
-        linkWidth={(link: any) => Math.max(0.5, (link.strength || 0.3) * 1.5)}
+        linkColor={() => 'rgba(156, 163, 175, 0.2)'}
+        linkWidth={(link: any) => Math.max(0.5, (link.strength || 0.3))}
         linkDirectionalArrowLength={0}
         linkDirectionalArrowRelPos={0}
         linkCurvature={0.1}
