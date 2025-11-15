@@ -29,6 +29,7 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
   const graphRef = useRef<any>();
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -46,7 +47,7 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
   }, []);
 
   useEffect(() => {
-    if (graphRef.current) {
+    if (graphRef.current && data) {
       // Make nodes cluster tighter
       graphRef.current.d3Force('charge').strength(-150);  // Less repulsion
       graphRef.current.d3Force('link').distance(50);      // Shorter links
@@ -54,9 +55,26 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
         graphRef.current.d3Force('collision') || 
         (window as any).d3?.forceCollide?.(20)           // Smaller collision radius
       );
-      graphRef.current.d3Force('center').strength(0.5);   // Stronger centering
+      
+      // Ensure proper centering with strong force
+      graphRef.current.d3Force('center')
+        .x(dimensions.width / 2)
+        .y(dimensions.height / 2)
+        .strength(1.0);  // Stronger centering force
+      
+      // Center and zoom to fit on first load
+      if (!isInitialized && data.nodes.length > 0) {
+        // Initial centering with delay to ensure graph is ready
+        setTimeout(() => {
+          if (graphRef.current) {
+            // Zoom to fit all nodes
+            graphRef.current.zoomToFit(400, 50);
+            setIsInitialized(true);
+          }
+        }, 1000);
+      }
     }
-  }, [data]);
+  }, [data, dimensions.width, dimensions.height, isInitialized]);
 
   const handleNodeClick = useCallback((node: any) => {
     if (onNodeClick) {
