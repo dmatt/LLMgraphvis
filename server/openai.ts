@@ -299,7 +299,7 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
       return createSimpleExtraction(text);
     }
     
-    // Add metadata
+    // Add metadata with Obsidian-style theme
     const now = new Date().toISOString();
     const graph: Graph = {
       nodes: extractedData.nodes || [],
@@ -308,7 +308,22 @@ export async function extractGraphFromText(text: string): Promise<Graph> {
         created_at: now,
         updated_at: now,
         title: `Graph from ${text.slice(0, 50)}...`,
-        description: `Extracted from ${text.length} characters of text`
+        description: `Extracted from ${text.length} characters of text`,
+        theme: {
+          background: '#0f0f0f',
+          node: {
+            defaultColor: '#7c3aed',
+            glowColor: '#a78bfa'
+          },
+          link: {
+            color: '#94a3ff',
+            opacity: 0.3
+          }
+        },
+        layout: {
+          mode: 'force',
+          centerStrength: 0.3
+        }
       }
     };
 
@@ -356,7 +371,7 @@ function createSimpleExtraction(text: string): Graph {
   const nodes = importantWords.slice(0, 8).map((word, i) => ({
     id: `node_${i + 1}`,
     label: word.charAt(0).toUpperCase() + word.slice(1),
-    type: (i < 2 ? 'concept' : i < 4 ? 'technology' : 'other') as const
+    type: i < 2 ? 'concept' as const : i < 4 ? 'technology' as const : 'other' as const
   }));
   
   const edges = [];
@@ -375,7 +390,22 @@ function createSimpleExtraction(text: string): Graph {
       created_at: now,
       updated_at: now,
       title: 'Simplified extraction',
-      description: 'Generated using fallback method'
+      description: 'Generated using fallback method',
+      theme: {
+        background: '#0f0f0f',
+        node: {
+          defaultColor: '#7c3aed',
+          glowColor: '#a78bfa'
+        },
+        link: {
+          color: '#94a3ff',
+          opacity: 0.3
+        }
+      },
+      layout: {
+        mode: 'force',
+        centerStrength: 0.3
+      }
     }
   };
 }

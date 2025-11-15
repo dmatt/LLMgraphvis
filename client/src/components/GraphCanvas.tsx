@@ -14,14 +14,26 @@ interface GraphCanvasProps {
   onEdgeHover?: (edge: { source: string; target: string; label: string } | null) => void;
 }
 
+// Obsidian-inspired purple color palette
 const nodeColors: Record<string, string> = {
-  person: '#3b82f6',
-  organization: '#8b5cf6',
-  location: '#10b981',
-  concept: '#f59e0b',
-  event: '#f43f5e',
-  technology: '#06b6d4',
-  other: '#6b7280',
+  person: '#9333ea',      // Vibrant purple
+  organization: '#7c3aed', // Deep purple
+  location: '#a855f7',     // Light purple
+  concept: '#8b5cf6',      // Medium purple
+  event: '#a78bfa',        // Soft purple
+  technology: '#6366f1',   // Purple-blue
+  other: '#9ca3af',        // Gray-purple
+};
+
+// Glow colors for each node type
+const glowColors: Record<string, string> = {
+  person: '#c084fc',
+  organization: '#a78bfa',
+  location: '#d8b4fe',
+  concept: '#c4b5fd',
+  event: '#ddd6fe',
+  technology: '#a5b4fc',
+  other: '#cbd5e1',
 };
 
 export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHover }: GraphCanvasProps) {
@@ -76,7 +88,8 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
   return (
     <div 
       ref={containerRef} 
-      className="w-full h-full bg-gradient-to-br from-background via-background to-muted/20 touch-none"
+      className="w-full h-full touch-none"
+      style={{ background: 'linear-gradient(to bottom right, #0f0f0f, #1a1a2e, #0f0f0f)' }}
       data-testid="graph-canvas"
     >
       <ForceGraph2D
@@ -84,6 +97,7 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
         graphData={data}
         width={dimensions.width}
         height={dimensions.height}
+        backgroundColor="transparent"
         nodeLabel="label"
         nodeColor={(node: any) => nodeColors[node.type] || nodeColors.other}
         nodeRelSize={6}
@@ -94,22 +108,69 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
           return Math.max(4, Math.min(12, 4 + connections * 1.5));
         }}
         nodeCanvasObject={(node: any, ctx, globalScale) => {
+          // Skip rendering if node positions are not initialized
+          if (!node.x || !node.y || !isFinite(node.x) || !isFinite(node.y)) {
+            return;
+          }
+          
           const label = node.label;
-          const fontSize = 12 / globalScale;
-          const nodeSize = Math.max(4, Math.min(12, 4 + (node.val || 4) * 0.3));
+          const fontSize = 10 / globalScale;
+          
+          // Calculate node size based on connections
+          const connections = data.links.filter(
+            (l) => l.source === node.id || l.target === node.id
+          ).length;
+          const nodeSize = Math.max(5, Math.min(15, 6 + connections * 1.5));
+          
+          const nodeColor = nodeColors[node.type] || nodeColors.other;
+          const glowColor = glowColors[node.type] || glowColors.other;
+          
+          // Save context for glow effects
+          ctx.save();
+          
+          // Draw outer glow layers (multiple halos for soft effect)
+          for (let i = 4; i > 0; i--) {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, nodeSize + i * 8, 0, 2 * Math.PI);
+            const alpha = 0.08 / i;
+            ctx.fillStyle = `${glowColor}${Math.floor(255 * alpha).toString(16).padStart(2, '0')}`;
+            ctx.fill();
+          }
+          
+          // Add shadow blur for additional glow
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = glowColor;
+          
+          // Draw main node with gradient
+          const gradient = ctx.createRadialGradient(
+            node.x - nodeSize * 0.3,
+            node.y - nodeSize * 0.3,
+            0,
+            node.x,
+            node.y,
+            nodeSize
+          );
+          gradient.addColorStop(0, `${nodeColor}ff`);
+          gradient.addColorStop(1, nodeColor);
           
           ctx.beginPath();
           ctx.arc(node.x, node.y, nodeSize, 0, 2 * Math.PI);
-          ctx.fillStyle = nodeColors[node.type] || nodeColors.other;
+          ctx.fillStyle = gradient;
           ctx.fill();
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2 / globalScale;
-          ctx.stroke();
           
+          // Inner highlight for depth
+          ctx.beginPath();
+          ctx.arc(node.x - nodeSize * 0.3, node.y - nodeSize * 0.3, nodeSize * 0.5, 0, 2 * Math.PI);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.fill();
+          
+          // Reset shadow for text
+          ctx.restore();
+          
+          // Draw label with subtle background
           ctx.font = `${fontSize}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          ctx.fillStyle = 'hsl(var(--foreground))';
           
           const maxWidth = 80 / globalScale;
           const textMetrics = ctx.measureText(label);
@@ -123,28 +184,21 @@ export default function GraphCanvas({ data, onNodeClick, onNodeHover, onEdgeHove
             displayText = truncated + '...';
           }
           
-          const padding = 4 / globalScale;
-          const textWidth = ctx.measureText(displayText).width;
-          const bgHeight = fontSize + padding * 2;
-          const bgY = node.y + nodeSize + 4 / globalScale;
-          
-          ctx.fillStyle = 'hsl(var(--background))';
-          ctx.fillRect(
-            node.x - textWidth / 2 - padding,
-            bgY,
-            textWidth + padding * 2,
-            bgHeight
-          );
-          
-          ctx.fillStyle = 'hsl(var(--foreground))';
-          ctx.fillText(displayText, node.x, bgY + padding);
+          // Text with subtle shadow for readability
+          const textY = node.y + nodeSize + 8 / globalScale;
+          ctx.shadowBlur = 3;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+          ctx.fillStyle = '#e0e0e0';
+          ctx.fillText(displayText, node.x, textY);
         }}
         linkLabel="label"
-        linkColor={() => 'hsl(var(--border))'}
-        linkWidth={(link: any) => (link.strength || 0.5) * 2}
-        linkDirectionalArrowLength={6}
-        linkDirectionalArrowRelPos={1}
-        linkCurvature={0.2}
+        linkColor={() => 'rgba(148, 163, 255, 0.25)'}
+        linkWidth={(link: any) => Math.max(0.5, (link.strength || 0.3) * 1.5)}
+        linkDirectionalArrowLength={0}
+        linkDirectionalArrowRelPos={0}
+        linkCurvature={0.1}
+        linkLineDash={[]}
+        linkHoverPrecision={10}
         onNodeClick={handleNodeClick}
         onNodeHover={handleNodeHover}
         onLinkHover={handleLinkHover}
