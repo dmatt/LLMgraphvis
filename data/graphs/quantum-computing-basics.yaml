@@ -1,0 +1,69 @@
+nodes:
+  - id: node_1
+    label: Quantum Computing
+    type: concept
+  - id: node_2
+    label: Quantum Mechanics
+    type: concept
+  - id: node_3
+    label: Superposition
+    type: concept
+  - id: node_4
+    label: Entanglement
+    type: concept
+  - id: node_5
+    label: Information Processing
+    type: concept
+  - id: node_6
+    label: Classical Computers
+    type: technology
+  - id: node_7
+    label: Bits
+    type: concept
+  - id: node_8
+    label: Quantum Computers
+    type: technology
+  - id: node_9
+    label: Qubits
+    type: technology
+  - id: node_10
+    label: Multiple States
+    type: concept
+edges:
+  - source: node_1
+    target: node_2
+    label: uses principles of
+  - source: node_2
+    target: node_3
+    label: includes
+  - source: node_2
+    target: node_4
+    label: includes
+  - source: node_1
+    target: node_5
+    label: performs
+  - source: node_6
+    target: node_7
+    label: uses
+  - source: node_8
+    target: node_9
+    label: uses
+  - source: node_9
+    target: node_10
+    label: can exist in
+metadata:
+  created_at: '2025-11-15T01:44:39.744Z'
+  updated_at: '2025-11-15T01:44:39.744Z'
+  title: Graph from Quantum computing uses quantum mechanics principle...
+  description: Extracted from 233 characters of text
+  theme:
+    background: '#0d0d0d'
+    node:
+      defaultColor: '#9ca3af'
+      glowColor: ''
+    link:
+      color: '#9ca3af'
+      opacity: 0.2
+  layout:
+    mode: force
+    centerStrength: 0.3

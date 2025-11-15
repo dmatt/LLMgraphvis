@@ -1,0 +1,1 @@
+Quantum computing uses quantum mechanics principles like superposition and entanglement to process information. Unlike classical computers that use bits, quantum computers use qubits which can exist in multiple states simultaneously.
